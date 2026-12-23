@@ -78,6 +78,7 @@ header{display:none}                       /* أزراره تعمل من الك�
 .key small.cap{color:inherit}
 .key sup{font-size:.65em;line-height:0}
 .key.n{background:var(--k1);color:var(--k1-t);font-size:20px}
+.key.sd{font-size:12px;letter-spacing:.5px}
 .key.o{background:var(--k3);color:var(--k3-t);font-size:20px}
 .key.s{background:var(--shift);color:var(--shift-t);font-size:13px}
 .key.a{background:var(--alpha);color:var(--alpha-t);font-size:13px}
@@ -846,7 +847,7 @@ const no = () => toast('مش مدعوم');
 const exp10 = seq('×', '1', '0', '^');
 const PAD = [
   { main: 'SHIFT', act: 'S', cls: 's', aria: 'SHIFT' }, { main: 'ALPHA', act: 'A', cls: 'a', aria: 'ALPHA' }, { main: '▲', cap: 'السجل', act: click('bHist'), id: 'hist', aria: 'السجل' },
-  { main: 'MODE', act: click('bTools'), id: 'mode', alt: 'SETUP', run2: click('bTheme'), aria: 'الأدوات، ومع SHIFT الثيمات' }, { main: '2nd', act: 'S', id: '2nd', aria: 'الوظيفة الثانية' },
+  { main: 'MODE', act: click('bTools'), id: 'mode', alt: 'SETUP', run2: click('bTheme'), aria: 'الأدوات، ومع SHIFT الثيمات' }, { main: 'S⇔D', act: click('frac'), id: 'sd', cls: 'sd', aria: 'تبديل الكسر والعشري' },
 
   { main: 'SOLVE', act: click('bSolve'), id: 'solve', aria: 'حل معادلة' }, { main: 'd/dx', act: tool(2), id: 'ddx', aria: 'المشتقة' }, { main: '▼', cap: 'ANS', act: 'ans', aria: 'آخر ناتج' },
   { main: '∫dx', act: tool(2, () => $('cA').scrollIntoView({ block: 'center' })), id: 'int', aria: 'التكامل' }, { main: 'x<sup>−1</sup>', act: 'inv', alt: 'x!', run2: 'fact', aria: 'مقلوب' },
@@ -883,8 +884,8 @@ PAD.forEach((k, i) => {
 function labels() {                        // press() تستدعيها كلما تغيّرت الطبقة الثانوية
   if (!second) layer = '';
   $('pad').classList.toggle('second', second);
-  for (const b of $('pad').querySelectorAll('.s,.a,[data-k="2nd"]')) {
-    const on = second && (b.dataset.k === '2nd' ? 'S' : b.dataset.k) === layer;
+  for (const b of $('pad').querySelectorAll('.s,.a')) {
+    const on = second && b.dataset.k === layer;
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
   }
   status();
