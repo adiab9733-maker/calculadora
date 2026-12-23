@@ -673,7 +673,7 @@ function parseExpr(src) {
 /* ───── حالة الآلة ───── */
 let toks = [], done = null, error = '', second = false;   // done = {v,q} بعد يساوي
 let deg = load('deg', true), fracMode = load('frac', false);
-let fracOpen = false, mixed = load('mixed', false);   // fracOpen: قالب كسر مفتوح والمؤشر في البسط
+let fracOpen = false, fracFrom = 0, mixed = load('mixed', false);   // fracOpen: قالب كسر مفتوح والمؤشر في البسط
 let mem = load('mem', null), ans = load('ans', { v: 0, q: true }), log = load('hist', []);
 let doneText = '';
 let layer = '';                            // S أو A: أي زر شغّل الطبقة الثانوية
@@ -692,6 +692,7 @@ function operandNodes(t, withCaret) {      // معامل واحد بلا عمل�
   const out = []; let s = '';
   const flush = () => { if (s) out.push(document.createTextNode(s)); s = ''; };
   for (let i = 0; i < t.length; i++) {
+    if (t[i].t === 'hole') { flush(); out.push(t[i].node); continue; }   // قالب الكسر المفتوح في مكانه
     s += show(t[i]);
     if (t[i].t !== '(') continue;
     const j = groupEnd(t, i), open = j === t.length;
@@ -752,11 +753,11 @@ function render() {
   const out = $('out');
   const box = $('expr'), line = done && doneText ? doneText : text(toks);
   if (line !== text(toks)) box.replaceChildren(line);        // عملية من السجل محفوظة نصًا
-  else if (fracOpen && !done && !error) {                    // قالب كسر: بسط فاضي والمؤشر جواه
+  else if (fracOpen && !done && !error) {                    // قالب كسر: البسط من fracFrom، والمؤشر جواه
     const f = el('span', 'frac'), n = el('span', 'num'), d = el('span', 'den');
-    n.append(...exprNodes(toks, true));
+    n.append(...exprNodes(toks.slice(fracFrom), true));
     f.append(n, el('span', 'bar'), d);
-    box.replaceChildren(f);
+    box.replaceChildren(renderExpr([...toks.slice(0, fracFrom), { t: 'hole', node: f }]));
   } else box.replaceChildren(renderExpr(toks, !done && !error));
   box.setAttribute('aria-label', line);
   let main = '', sub = '';
@@ -870,18 +871,25 @@ const actions = {
   mc() { mem = null; save('mem', null); },
   mr() { if (mem) operand({ t: 'v', v: mem.v, q: mem.q }); },
   mp() { memory(1); }, mm() { memory(-1); },
-  back() { done = null; if (!toks.length) fracOpen = false; toks.pop(); },   // ⌫ على قالب فاضي تقفله
-  clear() { toks = []; done = null; fracOpen = false; },
+  back() { done = null; if (toks.length <= fracFrom) fracOpen = false; toks.pop(); },
+  clear() { toks = []; done = null; fracOpen = false; fracFrom = 0; },
   frac() {                                  // a/b: قالب كسر، ثم الانتقال للمقام
     carry();
-    if (!toks.length && !fracOpen) { fracOpen = true; return; }
     if (fracOpen) {                          // انزل للمقام، ولفّ البسط لو مركّب عشان الحساب يطابق الشكل
-      const num = finish(toks);              // يقفل الأقواس المفتوحة ويشيل أي عملية معلّقة
-      if (!num.length) return;               // البسط لسه فاضي
-      toks = num; fracOpen = false;
-      if (toks.some(t => t.t === 'op' && (t.s === '+' || t.s === '−'))) { toks.unshift({ t: '(' }); toks.push({ t: ')' }); }
-      toks.push({ t: 'op', s: '÷' });
+      let num = finish(toks.slice(fracFrom));   // يقفل الأقواس المفتوحة ويشيل أي عملية معلّقة
+      if (!num.length) { toast('اكتب البسط الأول'); return; }
+      let d = 0;
+      const top = num.some(t => { if (t.t === '(') { d++; return false; } if (t.t === ')') { d--; return false; } return !d && t.t === 'op' && (t.s === '+' || t.s === '−'); });
+      if (top) num = [{ t: '(' }, ...num, { t: ')' }];
+      toks = [...toks.slice(0, fracFrom), ...num, { t: 'op', s: '÷' }];
+      fracOpen = false;
       return;
+    }
+    const p = last();
+    if (!toks.length || (p && (p.t === 'op' || p.t === 'neg' || p.t === '('))) {   // قالب جديد من غير ما ناكل العملية المعلّقة
+      const before = toks.filter(t => t.t !== 'neg').pop();
+      if (before && before.t === 'op' && '÷^'.includes(before.s)) toks.push({ t: '(' });   // 8÷(2/4) غير 8÷2/4
+      fracFrom = toks.length; fracOpen = true; return;
     }
     operator('÷');
   },
@@ -906,9 +914,11 @@ function press(act) {
   if (second && act !== '2nd') { act = SECOND[act] ? SECOND[act][0] : act; second = false; labels(); }
   if (error) {                             // أول ضغطة بعد الخطأ: ⌫ تكمل التعديل، وغيرها يبدأ من جديد
     error = '';
-    if (act !== 'back') toks = [];
+    if (act !== 'back') { toks = []; fracFrom = 0; }
     done = null;
   }
+  // داخل البسط: الأزرار تشوف البسط وحده، فلا تغيّر ما قبل الكسر
+  const head = fracOpen && !['frac', 'back', 'clear'].includes(act) ? toks.splice(0, fracFrom) : [];
   try {
     if (/^[\d.]$/.test(act)) digit(act);
     else if ('+−×÷^'.includes(act)) operator(act);
@@ -919,6 +929,7 @@ function press(act) {
     if (!(x instanceof CalcError)) throw x;
     error = x.message; done = null;
   }
+  if (head.length) toks = head.concat(toks);
   render();
 }
 
