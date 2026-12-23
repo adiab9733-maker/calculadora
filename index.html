@@ -19,13 +19,21 @@
 <meta name="theme-color" content="#0A0B0E">
 <style>
 [data-theme="dark"]{color-scheme:dark;--bg:#0B0D10;--top:#181530;--card:#10131A;--line:#1B202B;--text:#FFFFFF;--muted:#B4BAC6;--accent:#A78BFA;
-  --key:#171A21;--key-t:#F3F4F6;--fn:#141820;--fn-t:#A78BFA;--op:#20242F;--op-t:#FFFFFF;--eq:#7C3AED;--eq-t:#FFFFFF;--del:#241820;--del-t:#F87171}
+  --key:#171A21;--key-t:#F3F4F6;--fn:#141820;--fn-t:#A78BFA;--op:#20242F;--op-t:#FFFFFF;--eq:#7C3AED;--eq-t:#FFFFFF;--del:#241820;--del-t:#F87171;
+  --lcd:#E8ECE9;--lcd-t:#12181A;--shift:#E8B23A;--shift-t:#1A1400;--alpha:#9B7BE0;--alpha-t:#120A24;
+  --yellow:#F2C94C;--warn:#E8935A;--warn-t:#1A0E04;--k1:#4A5056;--k1-t:#F3F4F6;--k2:#33383D;--k2-t:#E7EAEE;--k3:#2A2E33;--k3-t:#FFFFFF}
 [data-theme="light"]{color-scheme:light;--bg:#EEF0F6;--top:#FFFFFF;--card:#FFFFFF;--line:#CDD2E0;--text:#12151D;--muted:#4B5263;--accent:#6D28D9;
-  --key:#FFFFFF;--key-t:#12151D;--fn:#EAE4FD;--fn-t:#5B21B6;--op:#D9DEEB;--op-t:#12151D;--eq:#6D28D9;--eq-t:#FFFFFF;--del:#FCE1E1;--del-t:#A61B1B}
+  --key:#FFFFFF;--key-t:#12151D;--fn:#EAE4FD;--fn-t:#5B21B6;--op:#D9DEEB;--op-t:#12151D;--eq:#6D28D9;--eq-t:#FFFFFF;--del:#FCE1E1;--del-t:#A61B1B;
+  --lcd:#FFFFFF;--lcd-t:#101418;--shift:#D99B18;--shift-t:#1A1400;--alpha:#6D28D9;--alpha-t:#FFFFFF;
+  --yellow:#735700;--warn:#BC5218;--warn-t:#FFFFFF;--k1:#FFFFFF;--k1-t:#12151D;--k2:#E9ECF2;--k2-t:#12151D;--k3:#DCE1EC;--k3-t:#12151D}
 [data-theme="night"]{color-scheme:dark;--bg:#071022;--top:#12305F;--card:#0C1A35;--line:#24407A;--text:#F2F7FF;--muted:#AFC0DF;--accent:#7CC4FF;
-  --key:#12244A;--key-t:#EAF1FF;--fn:#0C2F55;--fn-t:#7CC4FF;--op:#1E3E78;--op-t:#FFFFFF;--eq:#1A66D1;--eq-t:#FFFFFF;--del:#3A1830;--del-t:#FF9AA8}
+  --key:#12244A;--key-t:#EAF1FF;--fn:#0C2F55;--fn-t:#7CC4FF;--op:#1E3E78;--op-t:#FFFFFF;--eq:#1A66D1;--eq-t:#FFFFFF;--del:#3A1830;--del-t:#FF9AA8;
+  --lcd:#DDE9F5;--lcd-t:#0A1A2A;--shift:#4FA3E8;--shift-t:#04101C;--alpha:#7C6BE8;--alpha-t:#04101C;
+  --yellow:#8FD0FF;--warn:#E8935A;--warn-t:#1A0E04;--k1:#1B3355;--k1-t:#EAF1FF;--k2:#12294A;--k2-t:#CFE0F7;--k3:#1E3E78;--k3-t:#FFFFFF}
 [data-theme="emerald"]{color-scheme:dark;--bg:#04140F;--top:#0C3F2E;--card:#08201A;--line:#1B5543;--text:#F0FDF7;--muted:#A7CDBE;--accent:#6EE7B7;
-  --key:#0E2F26;--key-t:#ECFDF5;--fn:#0A3D2F;--fn-t:#6EE7B7;--op:#185543;--op-t:#FFFFFF;--eq:#34D399;--eq-t:#04281C;--del:#3B1D1D;--del-t:#FCA5A5}
+  --key:#0E2F26;--key-t:#ECFDF5;--fn:#0A3D2F;--fn-t:#6EE7B7;--op:#185543;--op-t:#FFFFFF;--eq:#34D399;--eq-t:#04281C;--del:#3B1D1D;--del-t:#FCA5A5;
+  --lcd:#E6F7EF;--lcd-t:#04140F;--shift:#34D399;--shift-t:#04281C;--alpha:#6EE7B7;--alpha-t:#04281C;
+  --yellow:#A7F3D0;--warn:#F59E0B;--warn-t:#1A0E04;--k1:#0E2F26;--k1-t:#ECFDF5;--k2:#0A3D2F;--k2-t:#CFF7E5;--k3:#185543;--k3-t:#FFFFFF}
 
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -36,52 +44,67 @@ button{border:1px solid var(--line);cursor:pointer;touch-action:manipulation;use
 [hidden]{display:none!important}
 .ltr{direction:ltr;unicode-bidi:isolate}
 
-.app{height:100vh;height:100dvh;max-width:480px;margin:0 auto;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:8px;
-  padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.app{height:100vh;height:100dvh;max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:6px;overflow-x:hidden;overflow-y:auto;position:relative;
+  padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
 body{background-image:linear-gradient(var(--top),var(--bg) 260px);background-repeat:no-repeat}
 
-header{display:flex;gap:6px;align-items:center}
-header button{flex:1 1 auto;height:44px;padding:0 6px;border-radius:12px;background:var(--fn);color:var(--fn-t);font-size:13px;font-weight:600;white-space:nowrap}
-header button[aria-pressed="true"]{background:var(--eq);color:var(--eq-t);border-color:var(--eq)}
-#mem{flex:0 0 16px;text-align:center;font-weight:800;font-size:15px;color:var(--accent);visibility:hidden}
-#mem.on{visibility:visible}
+header{display:none}                       /* أزراره تعمل من الكيباد وشريط الحالة */
 
-.screen{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px 16px;min-width:0;overflow:hidden}
+.screen{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;background:var(--lcd);color:var(--lcd-t);border:1px solid var(--line);border-radius:12px;padding:2px 10px 4px;overflow:hidden}
+.status{flex:none;display:flex;gap:12px;align-items:center;height:18px;direction:ltr;font:600 12px/18px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;position:relative}
+.status::after{content:"";position:absolute;inset:auto -10px 0;height:1px;background:var(--lcd-t);opacity:.3}
+.status span,.status button{min-width:8px}
+.status .off{visibility:hidden}
+.status button{position:relative;border:0;background:none;font:inherit;color:inherit}
+.status button::after{content:"";position:absolute;inset:-4px -6px -14px;z-index:1}      /* مساحة لمس أكبر من النص */
+.status span:last-child{margin-left:auto}
 .line{direction:ltr;text-align:right;white-space:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 .line::-webkit-scrollbar{display:none}
-#expr{height:30px;line-height:30px;font-size:clamp(18px,5.2vw,21px);color:var(--muted)}
-#out{height:58px;line-height:58px;font-size:44px;font-weight:700;font-variant-numeric:tabular-nums}
-#out.err{direction:rtl;text-align:start;color:var(--del-t);font-weight:600}
-#sub{height:24px;line-height:24px;font-size:16px;font-weight:600;color:var(--accent)}
+#expr{flex:1 1 auto;height:auto;min-height:88px;max-height:34vh;overflow:auto;padding:6px 1px 2px;font-size:21px;line-height:1.35;color:var(--lcd-t)}
+#out{flex:none;height:44px;line-height:44px;font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+#out .frac{font-size:.52em;vertical-align:top;height:100%;justify-content:center}
+#out .num,#out .den{line-height:1.12}
+#out.err{direction:rtl;text-align:start;font-weight:600;color:var(--del-t);color:color-mix(in srgb,var(--del-t) 45%,var(--lcd-t))}   /* أغمق ليُقرأ على الشاشة الفاتحة */
+#sub{flex:none;height:18px;line-height:18px;font-size:13px;color:var(--muted);color:color-mix(in srgb,var(--lcd-t) 78%,var(--lcd))}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px}
+.frac>.num{padding:0 5px;line-height:1.25}
+.frac>.bar{display:block;padding:0;border:0;height:1.5px;width:100%;min-width:14px;background:var(--lcd-t)}
+.frac>.den{padding:0 5px;line-height:1.25}
+.caret{display:inline-block;width:2px;height:1.05em;margin:0 1px;vertical-align:-.15em;background:var(--lcd-t)}
 
-.pads{display:flex;flex-direction:column;gap:6px;direction:ltr;min-height:0}
-.pad{flex:1;display:grid;gap:6px;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,minmax(44px,1fr))}
-.key{border-radius:16px;background:var(--key);color:var(--key-t);font-size:clamp(20px,3.1vh,27px);font-weight:600;line-height:1}
-.key sup{font-size:.62em;line-height:0}
-.key.fn{background:var(--fn);color:var(--fn-t);font-size:clamp(16px,2.4vh,20px)}
-.key.op{background:var(--op);color:var(--op-t)}
-.key.eq{background:var(--eq);color:var(--eq-t);border-color:var(--eq);font-size:28px}
-.key.del{background:var(--del);color:var(--del-t)}
-.key.on{background:var(--eq);color:var(--eq-t);border-color:var(--eq)}
-.key:active,header button:active{filter:brightness(1.25);transform:scale(.96)}
-[data-theme="light"] .key:active,[data-theme="light"] header button:active{filter:brightness(.9)}
-@media (prefers-reduced-motion:no-preference){.key{transition:transform .07s}dialog[open]{animation:up .2s ease-out}@keyframes up{from{transform:translateY(40px);opacity:0}}}
+.pad{flex:1 0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(9,minmax(44px,1fr));gap:4px;direction:ltr}
+.key{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:44px;min-height:44px;border-radius:9px;background:var(--k2);color:var(--k2-t);font-size:16px;font-weight:600;line-height:1.1;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:hidden}
+.key small{font-size:9px;line-height:11px;height:11px;font-weight:600;color:var(--yellow);white-space:nowrap;direction:ltr}
+.key small.cap{color:inherit}
+.key sup{font-size:.65em;line-height:0}
+.key.n{background:var(--k1);color:var(--k1-t);font-size:20px}
+.key.o{background:var(--k3);color:var(--k3-t);font-size:20px}
+.key.s{background:var(--shift);color:var(--shift-t);font-size:13px}
+.key.a{background:var(--alpha);color:var(--alpha-t);font-size:13px}
+.key.w{background:var(--warn);color:var(--warn-t)}
+.key.w small{color:inherit}
+.key.on{outline:2px solid var(--text);outline-offset:-3px}
+.pad.second .key small:not(.cap){text-decoration:underline;text-underline-offset:2px}
+.key:active{filter:brightness(1.12);transform:scale(.97)}
+#toast{position:fixed;z-index:5;left:50%;transform:translateX(-50%);padding:6px 16px;border-radius:12px;background:var(--warn);color:var(--warn-t);font-size:15px;font-weight:600;pointer-events:none}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:no-preference){.caret{animation:blink 1.1s steps(1) infinite}.key{transition:transform .07s}dialog[open]{animation:up .2s ease-out}@keyframes up{from{transform:translateY(40px);opacity:0}}}
 
-/* الهواتف القصيرة */
+/* الهواتف القصيرة: النتيجة وما يكافئها في سطر واحد */
 @media (orientation:portrait) and (max-height:600px){
-  .app{gap:5px;padding-top:4px;padding-bottom:4px}
-  .pads,.pad{gap:4px}
-  .screen{padding:4px 16px}
-  #out{height:46px;line-height:46px;font-size:38px}
+  .app{gap:4px;padding-top:max(3px,env(safe-area-inset-top));padding-bottom:max(3px,env(safe-area-inset-bottom))}
+  .screen{position:relative;padding-bottom:0}
+  .pad{gap:3px}
+  .key,.key.n,.key.o{font-size:13px}
+  #expr{min-height:72px;padding-top:4px}
+  #out{height:36px;line-height:36px;font-size:30px}
+  #sub{position:absolute;left:10px;bottom:30px;max-width:50%;height:16px;line-height:16px;background:var(--lcd)}
 }
-/* الوضع الأفقي: اللوحتان متجاورتان */
+/* الوضع الأفقي: الشاشة ثابتة فوق والكيباد يتحرك تحتها */
 @media (orientation:landscape) and (max-height:560px){
-  .app{max-width:960px;gap:6px}
-  .pads{flex-direction:row}
-  .screen{direction:ltr;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;padding:4px 16px}
-  #expr{grid-column:1/3;height:24px;line-height:24px}
-  #out{height:44px;line-height:44px;font-size:34px;grid-column:2;grid-row:2;max-width:70vw}
-  #sub{grid-column:1;grid-row:2;line-height:44px;height:44px;text-align:left}
+  .app{max-width:640px}
+  .screen{position:sticky;top:0;z-index:2;flex:none}
+  #expr{min-height:48px}
 }
 
 dialog{border:1px solid var(--line);background:var(--card);color:var(--text);padding:0;width:100%;max-width:480px;margin:auto auto 0;border-radius:20px 20px 0 0;max-height:80vh;max-height:80dvh;overflow:hidden}
@@ -126,22 +149,6 @@ dialog.full{height:100vh;height:100dvh;max-height:none;border-radius:0;border-wi
 .res .root small{font-size:14px;font-weight:600;color:var(--accent)}
 .res .bad{color:var(--del-t);font-weight:600}
 
-@media (max-width:430px){
-  header{gap:4px}
-  header button{font-size:11px;padding:0 4px;border-radius:10px}
-}
-@media (max-width:359px){
-  header{gap:3px}
-  header button{font-size:9.5px;padding:0 3px}
-}
-@media (orientation:portrait) and (max-height:548px){
-  .pad{grid-template-rows:repeat(4,minmax(34px,1fr))}
-  .key{border-radius:12px}
-  #expr{height:24px;line-height:24px;font-size:16px}
-  #out{height:42px;line-height:42px;font-size:32px}
-  #sub{height:20px;line-height:20px;font-size:14px}
-}
-
 /* ───── نافذة الأدوات ───── */
 .tabs{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
 .tabs button{padding:0 4px}
@@ -181,14 +188,18 @@ select.tin{direction:rtl;font-size:16px;text-align-last:center}
     <button id="bTools">أدوات</button>
   </header>
   <section class="screen" aria-label="الشاشة">
-    <div id="expr" class="line"></div>
-    <div id="out" class="line" role="status">0</div>
+    <div class="status">
+      <span id="stS" class="off">S</span><span id="stA" class="off">A</span><span id="stM" class="off">M</span>
+      <button type="button" id="stAng" aria-label="تبديل وحدة الزاوية">DEG</button>
+      <button type="button" id="stMath" aria-label="تبديل عرض الكسر والعشري">LINE</button>
+      <span>NORM</span>
+    </div>
+    <div id="expr" class="line" role="math"></div>
+    <div id="out" class="line" role="status"></div>
     <div id="sub" class="line"></div>
   </section>
-  <section class="pads" aria-label="لوحة الأزرار">
-    <div class="pad" id="p1"></div>
-    <div class="pad" id="p2"></div>
-  </section>
+  <section class="pad" id="pad" aria-label="لوحة الأزرار"></section>
+  <div id="toast" role="alert" hidden></div>
 </main>
 
 <dialog id="dHist" aria-labelledby="h1">
@@ -566,46 +577,105 @@ let toks = [], done = null, error = '', second = false;   // done = {v,q} بعد
 let deg = load('deg', true), fracMode = load('frac', false);
 let mem = load('mem', null), ans = load('ans', { v: 0, q: true }), log = load('hist', []);
 let doneText = '';
+let layer = '';                            // S أو A: أي زر شغّل الطبقة الثانوية
 const last = () => toks[toks.length - 1];
 
-function entry() {                         // آخر عدد كتبه المستخدم، يظهر في السطر الكبير
-  for (let i = toks.length - 1; i >= 0; i--) {
-    const t = toks[i];
-    let s = '', j = i, val;
-    if (t.t === 'd') { while (j >= 0 && toks[j].t === 'd') s = toks[j--].s + s; val = Number(s); }
-    else if (t.t === 'v') { val = t.v; s = fmt(val); j--; }
-    else if (t.t === 'c') { val = t.s === 'π' ? Math.PI : t.s === 'e' ? Math.E : ans.v; s = fmt(val); j--; }
-    else continue;
-    let pct = 0, k = i + 1;
-    while (k < toks.length && toks[k].t === 'post') { if (toks[k].s === '%') pct++; k++; }
-    if (pct) { for (let n = 0; n < pct; n++) val /= 100; s = fmt(val); }
-    return j >= 0 && toks[j].t === 'neg' && s[0] !== '−' ? '−' + s : s;
+/* ───── عرض التعبير بكسور مكدّسة ─────
+   العرض يتبع أسبقية المحرك: بسط الكسر هو ما قبل ÷ في الحد نفسه فقط، ومقامه المعامل التالي وحده.
+   فلا تعرض الشاشة كسرًا غير الذي يُحسب. */
+function groupEnd(t, i) {                  // موضع القوس المغلق المقابل، أو الطول إن لم يُغلق
+  let depth = 0;
+  for (let k = i; k < t.length; k++) { if (t[k].t === '(') depth++; else if (t[k].t === ')' && --depth === 0) return k; }
+  return t.length;
+}
+const caret = () => { const c = el('span', 'caret'); c.setAttribute('aria-hidden', 'true'); return c; };
+function operandNodes(t, withCaret) {      // معامل واحد بلا عمليات ظاهرة، وما داخل الأقواس بالقاعدة نفسها
+  const out = []; let s = '';
+  const flush = () => { if (s) out.push(document.createTextNode(s)); s = ''; };
+  for (let i = 0; i < t.length; i++) {
+    s += show(t[i]);
+    if (t[i].t !== '(') continue;
+    const j = groupEnd(t, i), open = j === t.length;
+    flush(); out.push(...exprNodes(t.slice(i + 1, j), withCaret && open));
+    if (open) return out;
+    s = ')'; i = j;
   }
-  return '0';
+  flush();
+  if (withCaret) out.push(caret());
+  return out;
+}
+function exprNodes(t, withCaret) {
+  const parts = [{ op: '', t: [] }];       // تقسيم على المستوى الأعلى: + − × ÷ والضرب الضمني
+  for (let i = 0, depth = 0; i < t.length; i++) {
+    const k = t[i], prev = t[i - 1];
+    if (!depth) {
+      if (k.t === 'op' && k.s !== '^') { parts.push({ op: k.s, t: [] }); continue; }
+      if (isEnd(prev) && k.t !== ')' && k.t !== 'post' && k.t !== 'op' && !(k.t === 'd' && prev.t === 'd')) parts.push({ op: '', t: [] });
+    }
+    if (k.t === '(') depth++; else if (k.t === ')' && depth) depth--;
+    parts[parts.length - 1].t.push(k);
+  }
+  const plain = p => p.length > 1 && p[0].t === '(' && !p[0].fn && groupEnd(p, 0) === p.length - 1;
+  const strip = nodes => { const a = nodes.slice(); a[0] = null; a[a.length - 1] = null; return a.filter(Boolean); };   // خط الكسر يغني عن القوسين
+  const out = []; let term = [], bare = false;
+  parts.forEach((p, i) => {
+    const last = withCaret && i === parts.length - 1, group = plain(p.t);
+    if (p.op === '÷') {
+      const f = el('span', 'frac'), num = el('span', 'num'), den = el('span', 'den');
+      num.append(...(bare ? strip(term) : term));
+      den.append(...(group ? strip(operandNodes(p.t, false)) : operandNodes(p.t, last)));
+      f.append(num, el('span', 'bar'), den);
+      term = [f]; bare = false;
+      if (group && last) term.push(caret());
+      return;
+    }
+    if (p.op === '+' || p.op === '−') { out.push(...term, document.createTextNode(p.op)); term = []; }
+    else if (p.op) term.push(document.createTextNode(p.op));
+    bare = group && !term.length;
+    term.push(...operandNodes(p.t, last));
+  });
+  out.push(...term);
+  return out;
+}
+function renderExpr(toks, withCaret = false) { const f = document.createDocumentFragment(); f.append(...exprNodes(toks, withCaret)); return f; }
+function stacked(text) {                   // «−5/6» ← كسر مكدّس لسطر النتيجة
+  const [a, b] = text.replace('−', '').split('/'), f = el('span', 'frac');
+  f.append(el('span', 'num', a), el('span', 'bar'), el('span', 'den', b));
+  return text[0] === '−' ? [document.createTextNode('−'), f] : [f];
 }
 function render() {
   const out = $('out');
-  $('expr').textContent = done && doneText ? doneText : text(toks);
-  let main, sub = '';
+  const box = $('expr'), line = done && doneText ? doneText : text(toks);
+  if (line === text(toks)) box.replaceChildren(renderExpr(toks, !done && !error));
+  else box.replaceChildren(line);          // عملية من السجل محفوظة نصًا
+  box.setAttribute('aria-label', line);
+  let main = '', sub = '';
   if (error) main = error;
   else if (done) {
     const d = fmt(done.v), f = fraction(done);
-    main = f && fracMode ? f : d;
+    main = f && fracMode ? stacked(f) : d;
     if (f) sub = '= ' + (fracMode ? d : f);
-  } else main = entry();
-  out.textContent = main;
+  }
+  out.replaceChildren(...[].concat(main));
   $('sub').textContent = sub;
   out.classList.toggle('err', !!error);
   out.style.fontSize = '';
   let size = error ? 22 : parseFloat(getComputedStyle(out).fontSize);
-  const min = error ? 13 : 20;            // أقل من 32 فقط للنواتج العلمية الطويلة جدًا
+  const min = error ? 13 : 18;            // أقل من 32 فقط للنواتج العلمية الطويلة جدًا
   out.style.fontSize = size + 'px';
   while (size > min && out.scrollWidth > out.clientWidth) out.style.fontSize = --size + 'px';
-  $('expr').scrollLeft = 1e6;
+  box.scrollLeft = 1e6; box.scrollTop = 1e6;
   out.scrollLeft = error ? 0 : 1e6;
   $('ang').textContent = deg ? 'DEG' : 'RAD';
   $('frac').setAttribute('aria-pressed', fracMode);
   $('mem').classList.toggle('on', !!(mem && mem.v));
+  status();
+}
+function status() {
+  $('stS').classList.toggle('off', layer !== 'S'); $('stA').classList.toggle('off', layer !== 'A');
+  $('stM').classList.toggle('off', !(mem && mem.v));
+  $('stAng').textContent = deg ? 'DEG' : 'RAD';
+  $('stMath').textContent = fracMode ? 'MATH' : 'LINE';
 }
 
 /* ───── الأزرار ───── */
@@ -730,39 +800,83 @@ const SECOND = {
   sin: ['asin', 'sin<sup>−1</sup>'], cos: ['acos', 'cos<sup>−1</sup>'], tan: ['atan', 'tan<sup>−1</sup>'],
   log: ['pow10', '10<sup>x</sup>'], ln: ['exp', 'e<sup>x</sup>'], root: ['abs', '|x|']
 };
-// [الأمر، النص، النوع، الوصف]
-const KEYS = [
-  ['mc', 'MC', 'fn', 'مسح الذاكرة'], ['mr', 'MR', 'fn', 'استدعاء الذاكرة'], ['mp', 'M+', 'fn', 'إضافة إلى الذاكرة'], ['mm', 'M−', 'fn', 'طرح من الذاكرة'], ['back', '⌫', 'del', 'حذف آخر رمز'],
-  ['sin', 'sin', 'fn'], ['cos', 'cos', 'fn'], ['tan', 'tan', 'fn'], ['2nd', '2nd', 'fn', 'الوظيفة الثانية'], ['clear', 'C', 'del', 'مسح الكل'],
-  ['root', '√', 'fn', 'جذر تربيعي'], ['sq', 'x<sup>2</sup>', 'fn', 'تربيع'], ['^', 'x<sup>y</sup>', 'fn', 'أس'], ['inv', '1/x', 'fn', 'مقلوب'], ['fact', 'n!', 'fn', 'مضروب'],
-  ['pi', 'π', 'fn'], ['e', 'e', 'fn'], ['log', 'log', 'fn'], ['ln', 'ln', 'fn'], ['pct', '%', 'fn', 'نسبة مئوية'],
-  ['7', '7'], ['8', '8'], ['9', '9'], ['÷', '÷', 'op', 'قسمة'], ['open', '(', 'op', 'فتح قوس'],
-  ['4', '4'], ['5', '5'], ['6', '6'], ['×', '×', 'op', 'ضرب'], ['close', ')', 'op', 'إغلاق قوس'],
-  ['1', '1'], ['2', '2'], ['3', '3'], ['−', '−', 'op', 'طرح'], ['ans', 'ANS', 'fn', 'آخر ناتج'],
-  ['0', '0'], ['.', '.', '', 'فاصلة عشرية'], ['sign', '±', '', 'تغيير الإشارة'], ['+', '+', 'op', 'جمع'], ['eq', '=', 'eq', 'يساوي']
+/* الكيباد: main الاسم، act أمر press() أو دالة، alt الاسم الأصفر، run2 ما يفعله SHIFT.
+   run2 = 'layer' يعني أن press() نفسها تبدّل الأمر من جدول SECOND */
+const click = id => () => $(id).click();
+const tool = (i, then) => () => { $('bTools').click(); $('tTabs').children[i].click(); if (then) then(); };
+const seq = (...a) => () => a.forEach(press);
+const no = () => toast('مش مدعوم');
+const exp10 = seq('×', '1', '0', '^');
+const PAD = [
+  { main: 'SHIFT', act: 'S', cls: 's', aria: 'SHIFT' }, { main: 'ALPHA', act: 'A', cls: 'a', aria: 'ALPHA' }, { main: '▲', cap: 'السجل', act: click('bHist'), id: 'hist', aria: 'السجل' },
+  { main: 'MODE', act: click('bTools'), id: 'mode', alt: 'SETUP', run2: click('bTheme'), aria: 'الأدوات، ومع SHIFT الثيمات' }, { main: '2nd', act: 'S', id: '2nd', aria: 'الوظيفة الثانية' },
+
+  { main: 'SOLVE', act: click('bSolve'), id: 'solve', aria: 'حل معادلة' }, { main: 'd/dx', act: tool(2), id: 'ddx', aria: 'المشتقة' }, { main: '▼', cap: 'ANS', act: 'ans', aria: 'آخر ناتج' },
+  { main: '∫dx', act: tool(2, () => $('cA').scrollIntoView({ block: 'center' })), id: 'int', aria: 'التكامل' }, { main: 'x<sup>−1</sup>', act: 'inv', alt: 'x!', run2: 'fact', aria: 'مقلوب' },
+
+  { main: 'a/b', act: '÷', id: 'frac', alt: '↔', run2: click('frac'), aria: 'كسر، ومع SHIFT تبديل الكسر والعشري' }, { main: '√', act: 'root', alt: '∛', run2: no, aria: 'جذر تربيعي' },
+  { main: 'x<sup>2</sup>', act: 'sq', alt: 'x³', run2: seq('^', '3'), aria: 'تربيع' }, { main: 'x<sup>y</sup>', act: '^', alt: 'ˣ√y', run2: no, aria: 'أس' }, { main: 'log', act: 'log', alt: '10ˣ', run2: 'layer' },
+
+  { main: 'ln', act: 'ln', alt: 'eˣ', run2: 'layer' }, { main: '(', act: 'open', alt: '±', run2: 'sign', aria: 'فتح قوس، ومع SHIFT تغيير الإشارة' },
+  { main: ')', act: 'close', alt: '|x|', run2: () => { press('2nd'); press('root'); }, aria: 'إغلاق قوس، ومع SHIFT القيمة المطلقة' }, { main: 'π', act: 'pi' }, { main: 'e', act: 'e' },
+
+  { main: 'sin', act: 'sin', alt: 'sin⁻¹', run2: 'layer' }, { main: 'cos', act: 'cos', alt: 'cos⁻¹', run2: 'layer' }, { main: 'tan', act: 'tan', alt: 'tan⁻¹', run2: 'layer' },
+  { main: 'n!', act: 'fact', aria: 'مضروب' }, { main: '%', act: 'pct', aria: 'نسبة مئوية' },
+
+  { main: '7', act: '7', cls: 'n', alt: 'MATRIX', run2: tool(3) }, { main: '8', act: '8', cls: 'n', alt: 'VECTOR', run2: tool(3, () => $('vIn').scrollIntoView({ block: 'center' })) }, { main: '9', act: '9', cls: 'n', alt: 'CMPLX', run2: tool(4) },
+  { main: 'DEL', act: 'back', cls: 'w', alt: 'INS', run2: no, aria: 'حذف آخر رمز' }, { main: 'AC', act: 'clear', cls: 'w', alt: 'CLR', run2: () => { press('mc'); $('clearHist').click(); }, aria: 'مسح الكل، ومع SHIFT مسح الذاكرة والسجل' },
+
+  { main: '4', act: '4', cls: 'n', alt: 'CONV', run2: tool(1) }, { main: '5', act: '5', cls: 'n', alt: 'CONST', run2: no }, { main: '6', act: '6', cls: 'n', alt: 'STAT', run2: no },
+  { main: '×', act: '×', cls: 'o', alt: 'M+', run2: 'mp', aria: 'ضرب' }, { main: '÷', act: '÷', cls: 'o', alt: 'MR', run2: 'mr', aria: 'قسمة' },
+
+  { main: '1', act: '1', cls: 'n', alt: 'GRAPH', run2: tool(0) }, { main: '2', act: '2', cls: 'n', alt: 'GCD', run2: no }, { main: '3', act: '3', cls: 'n', alt: 'LCM', run2: no },
+  { main: '+', act: '+', cls: 'o', alt: 'MC', run2: 'mc', aria: 'جمع' }, { main: '−', act: '−', cls: 'o', alt: 'M−', run2: 'mm', aria: 'طرح' },
+
+  { main: '0', act: '0', cls: 'n', alt: 'Ran#', run2: no }, { main: '.', act: '.', cls: 'n', alt: ',', run2: no, aria: 'فاصلة عشرية' }, { main: 'Exp', act: exp10, id: 'exp10', alt: '×10ˣ', run2: exp10, aria: 'في عشرة أس' },
+  { main: 'Ans', act: 'ans', id: 'ans2', alt: 'PreAns', run2: no, aria: 'آخر ناتج' }, { main: '=', act: 'eq', cls: 'o', alt: '≈', run2: no, aria: 'يساوي' }
 ];
-KEYS.forEach(([act, label, cls, aria], i) => {
-  const b = el('button', 'key ' + (cls || ''));
-  b.type = 'button'; b.dataset.k = act; b.innerHTML = label;
-  if (aria) b.setAttribute('aria-label', aria);
-  $(i < 20 ? 'p1' : 'p2').append(b);
+PAD.forEach((k, i) => {
+  const b = el('button', 'key ' + (k.cls || '')), top = el('small', k.cap ? 'cap' : '', k.cap || k.alt || ''), main = el('span');
+  b.type = 'button'; b.dataset.i = i; b.dataset.k = k.id || k.act; main.innerHTML = k.main;
+  if (k.cap || k.alt) b.append(top);
+  b.append(main);
+  if (k.aria) b.setAttribute('aria-label', k.aria);
+  $('pad').append(b);
 });
-function labels() {
-  for (const b of document.querySelectorAll('.key')) {
-    const k = b.dataset.k;
-    if (SECOND[k]) {
-      b.innerHTML = second ? SECOND[k][1] : KEYS.find(x => x[0] === k)[1];
-      if (k === 'root') b.setAttribute('aria-label', second ? 'القيمة المطلقة' : 'جذر تربيعي');
-    }
-    if (k === '2nd') { b.classList.toggle('on', second); b.setAttribute('aria-pressed', second); }
+function labels() {                        // press() تستدعيها كلما تغيّرت الطبقة الثانوية
+  if (!second) layer = '';
+  $('pad').classList.toggle('second', second);
+  for (const b of $('pad').querySelectorAll('.s,.a,[data-k="2nd"]')) {
+    const on = second && (b.dataset.k === '2nd' ? 'S' : b.dataset.k) === layer;
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
   }
+  status();
 }
-document.querySelector('.pads').addEventListener('click', e => {
+function setLayer(name) {
+  if (second && layer !== name) { layer = name; labels(); return; }         // من SHIFT إلى ALPHA مباشرة
+  press('2nd');
+  if (second) { layer = name; labels(); }
+}
+function tap(k) {
+  if (k.act === 'S' || k.act === 'A') return setLayer(k.act);
+  let run = k.act;
+  if (second && k.run2 !== 'layer') { press('2nd'); run = k.run2 || k.act; }  // نطفئ الطبقة ثم ننفذ الاسم الأصفر
+  if (typeof run === 'function') { if (navigator.vibrate) navigator.vibrate(8); run(); } else press(run);
+}
+let toastTimer = 0;
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg; t.hidden = false; t.style.top = Math.max(4, $('pad').getBoundingClientRect().top - 40) + 'px';
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 1200);
+}
+$('pad').addEventListener('click', e => {
   const b = e.target.closest('.key');
   if (!b) return;
   if (e.detail) b.blur();
-  press(b.dataset.k);
+  tap(PAD[b.dataset.i]);
 });
+$('stAng').onclick = click('ang');
+$('stMath').onclick = click('frac');
 const KB = { '*': '×', x: '×', '/': '÷', '-': '−', '+': '+', '^': '^', '(': 'open', ')': 'close', '!': 'fact', '%': 'pct', Enter: 'eq', '=': 'eq', Backspace: 'back', Escape: 'clear', Delete: 'clear', ',': '.', p: 'pi', e: 'e', s: 'sin', c: 'cos', t: 'tan', l: 'ln', g: 'log', r: 'root', a: 'ans' };
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
