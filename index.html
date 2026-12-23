@@ -92,6 +92,9 @@ header{display:none}                       /* أزراره تعمل من الك�
 [data-theme="light"] .pad.second .key small:not(.cap),[data-theme="light"] .status :is(#stS,#stA):not(.off){color:var(--lcd)}   /* الأصفر غامق في الفاتح */
 .whole{font-size:.8em;vertical-align:middle;margin-inline-end:4px}
 #out .whole{vertical-align:top}
+.whole.ph{display:inline-block;text-align:center;min-width:22px;min-height:1.15em;border:1px dashed currentColor;border-radius:4px;opacity:.45}
+.frac>.num.ph,.frac>.den.ph{min-width:22px;min-height:1.15em;border:1px dashed currentColor;border-radius:4px;opacity:.45}
+.ph:has(.caret){opacity:1}                 /* المؤشر واضح في الخانة اللي بتتكتب */
 .key:active{filter:brightness(1.12);transform:scale(.97)}
 #toast{position:fixed;z-index:5;left:50%;transform:translateX(-50%);padding:6px 16px;border-radius:12px;background:var(--warn);color:var(--warn-t);font-size:15px;font-weight:600;pointer-events:none}
 @keyframes blink{50%{opacity:0}}
@@ -618,7 +621,11 @@ function evaluate(toks, deg, ans, vars) {
       const n = t.n.length ? evaluate(t.n, deg, ans, vars) : { v: 0, q: true }, d = t.d.length ? evaluate(t.d, deg, ans, vars) : one;
       return add({ v: Number(t.w || 0), q: true }, divide(n, d), 1);
     }
-    if (t.t === 'c') return t.s === 'ANS' ? { v: ans.v, q: ans.q } : { v: t.s === 'π' ? Math.PI : Math.E, q: false };
+    if (t.t === 'c') {
+      if (t.s === 'ANS') return { v: ans.v, q: ans.q };
+      if (t.s === 'PreAns') { const p = log[1] || { v: 0, q: true }; return { v: p.v, q: p.q }; }
+      return { v: t.s === 'π' ? Math.PI : Math.E, q: false };
+    }
     if (t.t === 'root') {
       let s = 1;
       while (p < T.length && T[p].t === 'neg') { s = -s; p++; }
@@ -782,35 +789,61 @@ function typeInto(a, s) {                  // رقم جوه بسط/مقام ال
   }
   a.push({ t: 'd', s: s === '.' ? '0.' : s });
 }
+function typeWhole(m, s) {                 // خانة العدد الصحيح في القالب المختلط
+  if (s === '.') return;                   // العدد الصحيح مش عشري
+  if (m.w.length >= 15) return;
+  if (m.w === '0') m.w = '';
+  m.w += s;
+}
 function mxNodes(t, withCaret) {           // صحيح ثم بسط/شريط/مقام
-  const f = el('span', 'frac'), n = el('span', 'num'), d = el('span', 'den');
+  const f = el('span', 'frac'), n = el('span', 'num' + (t.n.length ? '' : ' ph')), d = el('span', 'den' + (t.d.length ? '' : ' ph'));
   n.append(...exprNodes(t.n, withCaret && t.ph === 'n'));
   d.append(...exprNodes(t.d, withCaret && t.ph === 'd'));
   f.append(n, el('span', 'bar'), d);
-  return [el('span', 'whole', t.w), f];
+  if (!t.w && t !== mxOpen) return [f];    // اتثبّت من غير عدد صحيح: كسر عادي
+  const w = el('span', 'whole' + (t.w ? '' : ' ph'), t.w || '\u2009');
+  if (withCaret && t.ph === 'w') w.append(caret());
+  return [w, f];
 }
 const mxWhole = m => [...m.w].map(s => ({ t: 'd', s }));   // رجوع لأرقام منفصلة عشان ⌫ يمسح رقمًا رقمًا
 function mxClose() {                       // ثبّت الكسر: بسط فاضي → العدد الصحيح، مقام فاضي → 1
   const m = mxOpen; if (!m) return;
-  mxOpen = null; m.ph = 'n';
-  if (!m.n.length) { const i = toks.indexOf(m); if (i >= 0) toks.splice(i, 1, ...mxWhole(m)); return; }
+  mxOpen = null; m.ph = 'n'; fracOpen = false;
+  if (!m.n.length) { const i = toks.indexOf(m); if (i >= 0) toks.splice(i, 1, ...(m.w ? mxWhole(m) : [])); return; }
   if (!m.d.length) m.d.push({ t: 'd', s: '1' });
 }
 function mxBack() {                        // ⌫ جوه الكسر المختلط
-  const m = mxOpen, a = m[m.ph];
+  const m = mxOpen;
+  if (m.ph === 'w') {
+    if (m.w) { m.w = m.w.slice(0, -1); return; }
+    const i = toks.indexOf(m); if (i >= 0) toks.splice(i, 1); mxOpen = null; return;
+  }
+  const a = m[m.ph];
   if (a.length) { const l = a[a.length - 1]; if (l.t === 'd' && l.s.length > 1) l.s = l.s.slice(0, -1); else a.pop(); return; }
-  if (m.ph === 'd') { m.ph = 'n'; return; }
-  const i = toks.indexOf(m); if (i >= 0) toks.splice(i, 1); mxOpen = null;
+  mxStep(-1);                              // خانة فاضية: ارجع لللي فوقها
 }
-function mixStart() {                      // SHIFT+a/b: العدد اللي قبل المؤشر يبقى الجزء الصحيح
-  if (error) { press('clear'); }
-  carry();
+const MX_PH = ['w', 'n', 'd'];
+function mxStep(dir) {                     // تنقّل بين خانات الكسر المختلط: الصحيح ← البسط ← المقام
+  if (!mxOpen) return false;
+  const i = MX_PH.indexOf(mxOpen.ph) + dir;
+  if (i < 0 || i > MX_PH.length - 1) return false;
+  mxOpen.ph = MX_PH[i];
+  return true;
+}
+function arrowKey(dir) {                   // ▲▼: جوه القالب تنقّل، وبرّه ▲ يفتح السجل
+  if (mxStep(dir)) { render(); return; }
+  if (dir < 0) $('bHist').click();
+}
+function mixStart() {                      // SHIFT+a/b: قالب صحيح + بسط/مقام، والعدد اللي قبل المؤشر يبقى الجزء الصحيح
+  if (error) press('clear');
+  fresh();                                 // بعد = يبدأ عملية جديدة زي الأرقام
   if (mxOpen) { mxClose(); return; }
   let i = toks.length, s = '';
   while (i > 0 && toks[i - 1].t === 'd') { s = toks[i - 1].s + s; i--; }
-  if (!s) { press('frac'); return; }       // مفيش عدد صحيح → كسر عادي
   toks.length = i;
-  const m = { t: 'mx', w: s.split('.')[0], n: [], d: [], ph: 'n' };
+  fracOpen = false;                        // قالب الكسر العادي يقفل قبل ما نبدأ المختلط
+  if (isEnd(last())) times();              // بعد قوس أو π: ضرب ظاهر، عشان العدد ما يلزقش في اللي قبله
+  const m = { t: 'mx', w: s.split('.')[0], n: [], d: [], ph: s ? 'n' : 'w' };
   toks.push(m); mxOpen = m;
   if (!mixed) { mixed = true; save('mixed', mixed); }   // الناتج يظهر كسر مختلط مش 7/2
 }
@@ -862,7 +895,7 @@ const carry = () => { if (done) { toks = [{ t: 'v', v: done.v, q: done.q }]; don
 const times = () => toks.push({ t: 'op', s: '×' });
 
 function digit(s) {
-  if (mxOpen) { typeInto(mxOpen[mxOpen.ph], s); return; }
+  if (mxOpen) { if (mxOpen.ph === 'w') typeWhole(mxOpen, s); else typeInto(mxOpen[mxOpen.ph], s); return; }
   fresh();
   if (isEnd(last()) && last().t !== 'd') times();
   let run = '';
@@ -940,7 +973,8 @@ const actions = {
   back() { done = null; if (toks.length <= fracFrom) fracOpen = false; toks.pop(); },
   clear() { toks = []; done = null; fracOpen = false; fracFrom = 0; },
   frac() {                                  // a/b: قالب كسر، ثم الانتقال للمقام
-    if (mxOpen) {                           // كسر مختلط: البسط ← المقام ← خروج
+    if (mxOpen) {                           // كسر مختلط: الصحيح ← البسط ← المقام ← خروج
+      if (mxOpen.ph === 'w') { mxOpen.ph = 'n'; return; }
       if (!mxOpen.n.length) { toast('اكتب البسط الأول'); return; }
       if (mxOpen.ph === 'n') { mxOpen.ph = 'd'; return; }
       if (!mxOpen.d.length) { toast('اكتب المقام الأول'); return; }
@@ -975,6 +1009,7 @@ const actions = {
     } else operand({ t: 'root' });
   },
   pi() { operand({ t: 'c', s: 'π' }); }, e() { operand({ t: 'c', s: 'e' }); }, ans() { operand({ t: 'c', s: 'ANS' }); },
+  preans() { operand({ t: 'c', s: 'PreAns' }); },
   open() { operand({ t: '(' }); },
   close() { carry(); toks.push({ t: ')' }); },
   sign: toggleSign,
@@ -988,7 +1023,7 @@ function press(act) {
     if (act === 'back') { mxBack(); render(); return; }
     if (act === 'clear') mxOpen = null;
     else if (act !== 'frac' && !/^[\d.]$/.test(act)) {
-      if (['eq', 'mp', 'mm'].includes(act) && mxOpen.n.length && !mxOpen.d.length) { toast('اكتب المقام الأول'); return; }
+      if (['eq', 'mp', 'mm'].includes(act) && !mxOpen.n.length !== !mxOpen.d.length) { toast(mxOpen.n.length ? 'اكتب المقام الأول' : 'اكتب البسط الأول'); return; }
       mxClose();
     }
   }
@@ -1025,10 +1060,10 @@ const seq = (...a) => () => a.forEach(press);
 const no = () => toast('مش مدعوم');
 const exp10 = seq('×', '1', '0', '^');
 const PAD = [
-  { main: 'SHIFT', act: 'S', cls: 's', aria: 'SHIFT' }, { main: 'ALPHA', act: 'A', cls: 'a', aria: 'ALPHA' }, { main: '▲', cap: 'السجل', act: click('bHist'), id: 'hist', aria: 'السجل' },
+  { main: 'SHIFT', act: 'S', cls: 's', aria: 'SHIFT' }, { main: 'ALPHA', act: 'A', cls: 'a', aria: 'ALPHA' }, { main: '▲', cap: 'السجل', act: () => arrowKey(-1), id: 'hist', aria: 'السجل، وجوه الكسر المختلط ينقّل للأعلى' },
   { main: 'MODE', act: () => { openDialog($('dMode')); $('modes').scrollTop = 0; }, id: 'mode', alt: 'SETUP', run2: click('bTheme'), aria: 'الأنماط، ومع SHIFT الثيمات' }, { main: 'S⇔D', act: click('frac'), id: 'sd', cls: 'sd', alt: 'a b/c', run2: () => { mixed = !mixed; save('mixed', mixed); render(); }, aria: 'تبديل الكسر والعشري، ومع SHIFT عرض الناتج كسر مختلط' },
 
-  { main: 'SOLVE', act: click('bSolve'), id: 'solve', aria: 'حل معادلة' }, { main: 'd/dx', act: tool(2), id: 'ddx', aria: 'المشتقة' }, { main: '▼', cap: 'ANS', act: 'ans', aria: 'آخر ناتج' },
+  { main: 'SOLVE', act: click('bSolve'), id: 'solve', aria: 'حل معادلة' }, { main: 'd/dx', act: tool(2), id: 'ddx', aria: 'المشتقة' }, { main: '▼', act: () => arrowKey(1), id: 'down', aria: 'سهم لأسفل: ينقّل بين خانات الكسر المختلط' },
   { main: '∫dx', act: tool(2, () => $('cA').scrollIntoView({ block: 'center' })), id: 'int', aria: 'التكامل' }, { main: 'x<sup>−1</sup>', act: 'inv', alt: 'x!', run2: 'fact', aria: 'مقلوب' },
 
   { main: 'a/b', act: 'frac', id: 'frac', alt: 'a b/c', run2: () => { mixStart(); render(); }, aria: 'كسر، ومع SHIFT كسر مختلط (العدد الصحيح اللي قبله)' }, { main: '√', act: 'root', alt: '∛', run2: no, aria: 'جذر تربيعي' },
@@ -1050,7 +1085,7 @@ const PAD = [
   { main: '+', act: '+', cls: 'o', alt: 'MC', run2: 'mc', aria: 'جمع' }, { main: '−', act: '−', cls: 'o', alt: 'M−', run2: 'mm', aria: 'طرح' },
 
   { main: '0', act: '0', cls: 'n', alt: 'Ran#', run2: no }, { main: '.', act: '.', cls: 'n', alt: ',', run2: no, aria: 'فاصلة عشرية' }, { main: 'Exp', act: exp10, id: 'exp10', alt: '×10ˣ', run2: exp10, aria: 'في عشرة أس' },
-  { main: 'Ans', act: 'ans', id: 'ans2', alt: 'PreAns', run2: no, aria: 'آخر ناتج' }, { main: '=', act: 'eq', cls: 'o', alt: '≈', run2: no, aria: 'يساوي' }
+  { main: 'Ans', act: 'ans', id: 'ans2', alt: 'PreAns', run2: 'preans', aria: 'آخر ناتج، ومع SHIFT الناتج اللي قبله' }, { main: '=', act: 'eq', cls: 'o', alt: '≈', run2: no, aria: 'يساوي' }
 ];
 PAD.forEach((k, i) => {
   const b = el('button', 'key ' + (k.cls || '')), top = el('small', k.cap ? 'cap' : '', k.cap || k.alt || ''), main = el('span');
@@ -1099,6 +1134,9 @@ addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
   if (e.key === 'Enter' && e.target.closest('button')) return;
   const act = /^[\d.]$/.test(e.key) ? e.key : KB[e.key];
+  if (mxOpen && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+    e.preventDefault(); mxStep(e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 1); render(); return;
+  }
   if (act) { e.preventDefault(); press(act); }
 });
 
