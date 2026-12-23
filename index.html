@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- يمنع المتصفح من أي اتصال خارجي ومن eval -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title>الآلة الحاسبة العلمية</title>
+<meta name="description" content="آلة حاسبة علمية تعمل دون إنترنت، بلا إعلانات وبلا تتبع.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="الحاسبة">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0A0B0E">
+<style>
+[data-theme="dark"]{color-scheme:dark;--bg:#0B0D10;--top:#181530;--card:#10131A;--line:#1B202B;--text:#FFFFFF;--muted:#B4BAC6;--accent:#A78BFA;
+  --key:#171A21;--key-t:#F3F4F6;--fn:#141820;--fn-t:#A78BFA;--op:#20242F;--op-t:#FFFFFF;--eq:#7C3AED;--eq-t:#FFFFFF;--del:#241820;--del-t:#F87171}
+[data-theme="light"]{color-scheme:light;--bg:#EEF0F6;--top:#FFFFFF;--card:#FFFFFF;--line:#CDD2E0;--text:#12151D;--muted:#4B5263;--accent:#6D28D9;
+  --key:#FFFFFF;--key-t:#12151D;--fn:#EAE4FD;--fn-t:#5B21B6;--op:#D9DEEB;--op-t:#12151D;--eq:#6D28D9;--eq-t:#FFFFFF;--del:#FCE1E1;--del-t:#A61B1B}
+[data-theme="night"]{color-scheme:dark;--bg:#071022;--top:#12305F;--card:#0C1A35;--line:#24407A;--text:#F2F7FF;--muted:#AFC0DF;--accent:#7CC4FF;
+  --key:#12244A;--key-t:#EAF1FF;--fn:#0C2F55;--fn-t:#7CC4FF;--op:#1E3E78;--op-t:#FFFFFF;--eq:#1A66D1;--eq-t:#FFFFFF;--del:#3A1830;--del-t:#FF9AA8}
+[data-theme="emerald"]{color-scheme:dark;--bg:#04140F;--top:#0C3F2E;--card:#08201A;--line:#1B5543;--text:#F0FDF7;--muted:#A7CDBE;--accent:#6EE7B7;
+  --key:#0E2F26;--key-t:#ECFDF5;--fn:#0A3D2F;--fn-t:#6EE7B7;--op:#185543;--op-t:#FFFFFF;--eq:#34D399;--eq-t:#04281C;--del:#3B1D1D;--del-t:#FCA5A5}
+
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",Tahoma,sans-serif;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{border:1px solid var(--line);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;padding:0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+[hidden]{display:none!important}
+.ltr{direction:ltr;unicode-bidi:isolate}
+
+.app{height:100vh;height:100dvh;max-width:480px;margin:0 auto;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:8px;
+  padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+body{background-image:linear-gradient(var(--top),var(--bg) 260px);background-repeat:no-repeat}
+
+header{display:flex;gap:6px;align-items:center}
+header button{flex:1 1 auto;height:44px;padding:0 6px;border-radius:12px;background:var(--fn);color:var(--fn-t);font-size:13px;font-weight:600;white-space:nowrap}
+header button[aria-pressed="true"]{background:var(--eq);color:var(--eq-t);border-color:var(--eq)}
+#mem{flex:0 0 16px;text-align:center;font-weight:800;font-size:15px;color:var(--accent);visibility:hidden}
+#mem.on{visibility:visible}
+
+.screen{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px 16px;min-width:0;overflow:hidden}
+.line{direction:ltr;text-align:right;white-space:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.line::-webkit-scrollbar{display:none}
+#expr{height:30px;line-height:30px;font-size:clamp(18px,5.2vw,21px);color:var(--muted)}
+#out{height:58px;line-height:58px;font-size:44px;font-weight:700;font-variant-numeric:tabular-nums}
+#out.err{direction:rtl;text-align:start;color:var(--del-t);font-weight:600}
+#sub{height:24px;line-height:24px;font-size:16px;font-weight:600;color:var(--accent)}
+
+.pads{display:flex;flex-direction:column;gap:6px;direction:ltr;min-height:0}
+.pad{flex:1;display:grid;gap:6px;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(4,minmax(44px,1fr))}
+.key{border-radius:16px;background:var(--key);color:var(--key-t);font-size:clamp(20px,3.1vh,27px);font-weight:600;line-height:1}
+.key sup{font-size:.62em;line-height:0}
+.key.fn{background:var(--fn);color:var(--fn-t);font-size:clamp(16px,2.4vh,20px)}
+.key.op{background:var(--op);color:var(--op-t)}
+.key.eq{background:var(--eq);color:var(--eq-t);border-color:var(--eq);font-size:28px}
+.key.del{background:var(--del);color:var(--del-t)}
+.key.on{background:var(--eq);color:var(--eq-t);border-color:var(--eq)}
+.key:active,header button:active{filter:brightness(1.25);transform:scale(.96)}
+[data-theme="light"] .key:active,[data-theme="light"] header button:active{filter:brightness(.9)}
+@media (prefers-reduced-motion:no-preference){.key{transition:transform .07s}dialog[open]{animation:up .2s ease-out}@keyframes up{from{transform:translateY(40px);opacity:0}}}
+
+/* الهواتف القصيرة */
+@media (orientation:portrait) and (max-height:600px){
+  .app{gap:5px;padding-top:4px;padding-bottom:4px}
+  .pads,.pad{gap:4px}
+  .screen{padding:4px 16px}
+  #out{height:46px;line-height:46px;font-size:38px}
+}
+/* الوضع الأفقي: اللوحتان متجاورتان */
+@media (orientation:landscape) and (max-height:560px){
+  .app{max-width:960px;gap:6px}
+  .pads{flex-direction:row}
+  .screen{direction:ltr;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;padding:4px 16px}
+  #expr{grid-column:1/3;height:24px;line-height:24px}
+  #out{height:44px;line-height:44px;font-size:34px;grid-column:2;grid-row:2;max-width:70vw}
+  #sub{grid-column:1;grid-row:2;line-height:44px;height:44px;text-align:left}
+}
+
+dialog{border:1px solid var(--line);background:var(--card);color:var(--text);padding:0;width:100%;max-width:480px;margin:auto auto 0;border-radius:20px 20px 0 0;max-height:80vh;max-height:80dvh;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog.full{height:100vh;height:100dvh;max-height:none;border-radius:0;border-width:0;background:var(--bg);padding-top:env(safe-area-inset-top)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.bar h2{font-size:18px}
+.btn{min-height:44px;padding:0 16px;border-radius:14px;background:var(--op);color:var(--op-t);font-weight:600;font-size:15px}
+.btn.main{background:var(--eq);color:var(--eq-t);border-color:var(--eq)}
+.btn.red{background:var(--del);color:var(--del-t)}
+.body{padding:12px 16px calc(16px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0}
+.empty{color:var(--muted);text-align:center;padding:32px 0}
+
+.item{display:block;width:100%;min-height:60px;text-align:right;background:var(--key);color:var(--key-t);border-radius:14px;padding:8px 14px;margin-bottom:8px}
+.item .e{font-size:15px;color:var(--muted);line-height:1.6}
+.item .r{font-size:22px;font-weight:700;line-height:1.4}
+
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.theme{background:linear-gradient(var(--top),var(--bg) 70%);color:var(--text);border:2px solid var(--line);border-radius:18px;padding:10px;text-align:center;font-weight:600;font-size:15px}
+.theme[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px;direction:ltr}
+.mini i{font-style:normal;border-radius:7px;height:26px;line-height:26px;font-size:13px}
+.mini .s{grid-column:1/5;background:var(--card);border:1px solid var(--line);text-align:right;padding:0 8px;height:32px;line-height:30px;font-size:16px}
+.mini .k{background:var(--key);color:var(--key-t)}.mini .f{background:var(--fn);color:var(--fn-t)}.mini .o{background:var(--op);color:var(--op-t)}.mini .q{background:var(--eq);color:var(--eq-t)}.mini .d{background:var(--del);color:var(--del-t)}
+
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.types button{min-height:44px;border-radius:12px;background:var(--fn);color:var(--fn-t);font-size:14px;font-weight:600}
+.types button[aria-pressed="true"]{background:var(--eq);color:var(--eq-t);border-color:var(--eq)}
+.preview{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px;margin-bottom:14px;font-size:18px;line-height:1.7;text-align:center;direction:ltr;overflow-x:auto;white-space:nowrap}
+.coefs{direction:ltr;display:grid;gap:8px;margin-bottom:14px}
+.coefs label{display:block;text-align:center;font-size:15px;color:var(--muted);min-width:0}
+.coefs input{width:100%;height:46px;margin-top:2px;border-radius:12px;border:1px solid var(--muted);background:var(--card);color:var(--text);text-align:center;font-size:18px;direction:ltr}
+.coefs input.bad{border:2px solid var(--del-t)}
+.coefs input::placeholder{color:var(--muted);opacity:1}
+.act{display:flex;gap:8px;margin-bottom:16px}.act .main{flex:1;font-size:17px}
+.res{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:12px}
+.res h3{font-size:15px;color:var(--accent);margin-bottom:6px}
+.res p{line-height:1.8;font-size:15px}
+.res .m{direction:ltr;text-align:left;overflow-x:auto;white-space:nowrap;font-size:16px;line-height:1.9}
+.res .root{display:flex;flex-wrap:wrap;direction:ltr;align-items:baseline;gap:2px 12px;font-size:21px;font-weight:700;line-height:1.7}
+.res .root small{font-size:14px;font-weight:600;color:var(--accent)}
+.res .bad{color:var(--del-t);font-weight:600}
+
+@media (max-width:359px){
+  header{gap:4px}
+  header button{font-size:11px;padding:0 4px;border-radius:10px}
+}
+@media (orientation:portrait) and (max-height:548px){
+  .pad{grid-template-rows:repeat(4,minmax(34px,1fr))}
+  .key{border-radius:12px}
+  #expr{height:24px;line-height:24px;font-size:16px}
+  #out{height:42px;line-height:42px;font-size:32px}
+  #sub{height:20px;line-height:20px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <button id="ang" aria-label="وحدة الزاوية">DEG</button>
+    <button id="frac" aria-pressed="false">كسر</button>
+    <button id="bHist">السجل</button>
+    <button id="bTheme">الثيمات</button>
+    <button id="bSolve">حل معادلة</button>
+    <span id="mem" aria-label="الذاكرة فيها قيمة">M</span>
+  </header>
+  <section class="screen" aria-label="الشاشة">
+    <div id="expr" class="line"></div>
+    <div id="out" class="line" role="status">0</div>
+    <div id="sub" class="line"></div>
+  </section>
+  <section class="pads" aria-label="لوحة الأزرار">
+    <div class="pad" id="p1"></div>
+    <div class="pad" id="p2"></div>
+  </section>
+</main>
+
+<dialog id="dHist" aria-labelledby="h1">
+  <div class="bar"><h2 id="h1">السجل</h2><button class="btn red" id="clearHist">مسح السجل</button><button class="btn" data-close>إغلاق</button></div>
+  <div class="body" id="hist"></div>
+</dialog>
+<dialog id="dTheme" aria-labelledby="h2">
+  <div class="bar"><h2 id="h2">الثيمات</h2><button class="btn" data-close>إغلاق</button></div>
+  <div class="body"><div class="themes" id="themes"></div></div>
+</dialog>
+<dialog id="dSolve" class="full" aria-labelledby="h3">
+  <div class="bar"><h2 id="h3">حل معادلة</h2><button class="btn" data-close>رجوع</button></div>
+  <div class="body">
+    <div class="types" id="types"></div>
+    <div class="preview" id="preview"></div>
+    <form id="form" novalidate>
+      <div class="coefs" id="coefs"></div>
+      <div class="act"><button class="btn main" id="go">حل</button><button type="button" class="btn" id="sign" aria-label="تغيير إشارة الخانة المحددة">± الإشارة</button><button type="button" class="btn red" id="wipe">مسح</button></div>
+    </form>
+    <div id="result" aria-live="polite"></div>
+  </div>
+</dialog>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+/* ───── التخزين (بادئة خاصة لأن GitHub Pages يشارك النطاق بين المستودعات) ───── */
+const KEY = 'calc-ar:';
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(KEY + k)); return v == null ? d : v; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch { /* التخزين معطّل */ } };
+
+/* ───── الأخطاء ───── */
+const iso = s => '\u2066' + s + '\u2069';           // عزل النص الرياضي داخل السطر العربي
+class CalcError extends Error {}
+const E = {
+  div0: 'لا يمكن القسمة على صفر',
+  root: 'لا يوجد جذر حقيقي لعدد سالب',
+  log: 'اللوغاريتم للأعداد الموجبة فقط',
+  arc: f => `الدالة ${({ asin: 'sin⁻¹', acos: 'cos⁻¹', atan: 'tan⁻¹' })[f] || f} تقبل من ${iso('−1')} إلى ${iso('1')} فقط`,
+  tan: deg => deg
+    ? `الدالة tan غير معرّفة عند ${iso('90°')} و${iso('270°')}`
+    : `الدالة tan غير معرّفة عند ${iso('π/2')} و${iso('3π/2')}`,
+  part: 'التعبير غير مكتمل',
+  open: 'يوجد قوس مفتوح غير مغلق',
+  close: 'يوجد قوس مغلق زائد',
+  factBig: 'الرقم كبير جدًا على المضروب',
+  fact: 'المضروب للأعداد الصحيحة غير السالبة فقط',
+  big: 'الناتج أكبر من قدرة الآلة'
+};
+const fail = m => { throw new CalcError(m); };
+
+/* ───── تنسيق الأرقام ───── */
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const sup = n => (n < 0 ? '⁻' : '') + String(Math.abs(n)).replace(/\d/g, d => SUP[d]);
+const trim = s => s.includes('.') ? s.replace(/\.?0+$/, '') : s;
+const minus = s => s.replace('-', '−');
+function sci(v, digits) {
+  const [m, e] = v.toExponential(digits - 1).split('e');
+  return minus(trim(m)) + '×10' + sup(+e);
+}
+function fmt(v) {
+  const r = Number(v.toPrecision(12)), a = Math.abs(r);
+  if (a === 0) return '0';
+  if (a > 1e12 || a < 1e-9) return sci(r, 12);
+  const exp = Math.floor(Math.log10(a));
+  return minus(trim(r.toFixed(Math.min(100, Math.max(0, 11 - exp)))));
+}
+
+/* ───── الكسور ───── القيمة {v: رقم، q: ناتج عمليات نسبية فقط؟} */
+function nearFraction(v, maxDen) {
+  let x = Math.abs(v), h0 = 0, h1 = 1, k0 = 1, k1 = 0, best = null;
+  for (let i = 0; i < 40; i++) {
+    const a = Math.floor(x), h = a * h1 + h0, k = a * k1 + k0;
+    if (k > maxDen || h > 1e12) break;
+    best = [h, k]; h0 = h1; h1 = h; k0 = k1; k1 = k;
+    if (x - a < 1e-15) break;
+    x = 1 / (x - a);
+    if (Math.abs(h / k - Math.abs(v)) <= 1e-15 * Math.abs(v)) break;
+  }
+  return best;
+}
+function fraction({ v, q }) {
+  const a = Math.abs(v);
+  if (!a || Number.isInteger(Number(v.toPrecision(12)))) return null;
+  // نبحث عن أصغر مقام يحقق الدقة المطلوبة
+  const tol = q ? Math.min(1e-12 * a, Math.max(1e-12, 4e-15 * a)) : 1e-14 * a;
+  let x = a, h0 = 0, h1 = 1, k0 = 1, k1 = 0;
+  for (let i = 0; i < 40; i++) {
+    const n = Math.floor(x), h = n * h1 + h0, k = n * k1 + k0;
+    if (k > 1000 || h > 1e12) return null;
+    if (h && Math.abs(h / k - a) <= tol) {
+      // القيم غير النسبية: نرفض أي تطابق قد يكون مصادفة
+      if (k < 2 || (!q && k * k * tol > 1e-6)) return null;
+      return (v < 0 ? '−' : '') + h + '/' + k;
+    }
+    h0 = h1; h1 = h; k0 = k1; k1 = k;
+    if (x === n) return null;
+    x = 1 / (x - n);
+  }
+  return null;
+}
+
+/* ───── المحرك: محلل تعبيرات تنازلي ─────
+   رموز الإدخال: d رقم | op عملية | neg إشارة | ( قوس أو دالة | ) | post لاحقة | c ثابت | v قيمة محفوظة | root */
+const isEnd = t => !!t && (t.t === 'd' || t.t === 'c' || t.t === 'v' || t.t === ')' || t.t === 'post');
+const FN = { sin: 'sin(', cos: 'cos(', tan: 'tan(', asin: 'sin⁻¹(', acos: 'cos⁻¹(', atan: 'tan⁻¹(', log: 'log(', ln: 'ln(', abs: 'abs(', pow10: '10^(', exp: 'e^(' };
+function show(t) {
+  if (t.t === 'neg') return '−';
+  if (t.t === '(') return t.fn === 'root' ? '√(' : t.fn ? FN[t.fn] : '(';
+  if (t.t === ')') return ')';
+  if (t.t === 'root') return '√';
+  if (t.t === 'v') { const s = fmt(t.v); return /[−×]/.test(s) ? '(' + s + ')' : s; }
+  return t.s;
+}
+const text = toks => toks.map(show).join('');
+
+// يحذف العمليات المعلّقة في الآخر ويغلق الأقواس المفتوحة
+function finish(toks) {
+  const a = toks.slice();
+  while (a.length && ['op', 'neg', 'root'].includes(a[a.length - 1].t)) a.pop();
+  if (!a.length) return a;
+  let depth = 0;
+  for (const t of a) {
+    if (t.t === '(') depth++;
+    if (t.t === ')' && --depth < 0) fail(E.close);
+  }
+  if (a[a.length - 1].t === '(') fail(E.open);
+  while (depth-- > 0) a.push({ t: ')' });
+  return a;
+}
+
+const snap = r => { for (const k of [0, 1, -1, 0.5, -0.5]) if (Math.abs(r - k) < 1e-12) return { v: k, q: true }; return { v: r, q: false }; };
+function trig(f, x, deg) {
+  const r = deg ? (x % 360) * Math.PI / 180 : x;
+  if (f === 'tan') {
+    if ((deg && Math.abs(x % 180) === 90) || Math.abs(Math.cos(r)) < 1e-12) fail(E.tan(deg));
+    return snap(Math.tan(r));
+  }
+  return snap(Math[f](r));
+}
+function arc(f, x, deg) {
+  if (f !== 'atan') {
+    if (Math.abs(x) > 1 + 1e-12) fail(E.arc(f));
+    x = Math.max(-1, Math.min(1, x));
+  }
+  const r = Math[f](x);
+  return { v: deg ? r * 180 / Math.PI : r, q: r === 0 };
+}
+function power(a, b) {
+  if (a.v === 0 && b.v < 0) fail(E.div0);
+  let v = Math.pow(a.v, b.v);
+  if (Number.isNaN(v) && a.v < 0) {
+    const inv = 1 / b.v, n = Math.round(inv);
+    if (Math.abs(inv - n) < 1e-12 && Math.abs(n % 2) === 1) v = -Math.pow(-a.v, b.v);
+  }
+  if (Number.isNaN(v)) fail(E.root);
+  return { v, q: a.q && b.q && Number.isInteger(b.v) };
+}
+function factorial(a) {
+  const n = Math.round(a.v);
+  if (a.v < 0 || Math.abs(a.v - n) > 1e-12 * Math.max(1, n)) fail(E.fact);
+  if (n > 170) fail(E.factBig);
+  let r = 1; for (let i = 2; i <= n; i++) r *= i;
+  return { v: r, q: true };
+}
+const divide = (a, b) => b.v === 0 ? fail(E.div0) : { v: a.v / b.v, q: a.q && b.q };
+function add(a, b, s) {
+  let v = a.v + s * b.v;
+  if (Math.abs(v) < 5e-16 * Math.max(Math.abs(a.v), Math.abs(b.v))) v = 0; // 0.1+0.2−0.3
+  return { v, q: a.q && b.q };
+}
+
+function evaluate(toks, deg, ans) {
+  const T = [];
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i];
+    if (t.t === 'd') {
+      let s = '';
+      while (i < toks.length && toks[i].t === 'd') s += toks[i++].s;
+      i--; T.push({ t: 'n', v: Number(s) });
+    } else if (t.t === '(' && (t.fn === 'pow10' || t.fn === 'exp'))
+      T.push(t.fn === 'exp' ? { t: 'c', s: 'e' } : { t: 'n', v: 10 }, { t: 'op', s: '^' }, { t: '(' });
+    else T.push(t);
+  }
+  let p = 0;
+  const isOp = (...s) => p < T.length && T[p].t === 'op' && s.includes(T[p].s);
+  const check = x => { if (!Number.isFinite(x.v)) fail(E.big); return x; };
+
+  function sum() {
+    let a = product();
+    a = { v: a.v, q: a.q };
+    while (isOp('+', '−')) {
+      const s = T[p++].s === '+' ? 1 : -1;
+      let b = product();
+      if (b.pct) b = { v: a.v * b.v, q: a.q && b.q };   // 200+10% = 220
+      a = check(add(a, b, s));
+    }
+    return a;
+  }
+  function product() {
+    let a = unary();
+    for (;;) {
+      if (isOp('×')) { p++; const b = unary(); a = { v: a.v * b.v, q: a.q && b.q }; }
+      else if (isOp('÷')) { p++; a = divide(a, unary()); }
+      else if (p < T.length && ['n', 'c', 'v', '(', 'root'].includes(T[p].t)) { const b = unary(); a = { v: a.v * b.v, q: a.q && b.q }; } // ضرب ضمني
+      else return a;
+      check(a);
+    }
+  }
+  function unary() {
+    if (p < T.length && T[p].t === 'neg') { p++; const a = unary(); return { v: -a.v, q: a.q, pct: a.pct }; }
+    const a = postfix();
+    if (isOp('^')) { p++; return check(power(a, unary())); }  // من اليمين إلى اليسار
+    return a;
+  }
+  function postfix() {
+    let a = primary();
+    while (p < T.length && T[p].t === 'post') {
+      const s = T[p++].s;
+      if (s === '!') a = factorial(a);
+      else if (s === '%') a = { v: a.v / 100, q: a.q, pct: true };
+      else if (s === '²') a = { v: a.v * a.v, q: a.q };
+      else a = divide({ v: 1, q: true }, a);
+      check(a);
+    }
+    return a;
+  }
+  function primary() {
+    const t = T[p++];
+    if (!t) fail(E.part);
+    if (t.t === 'n') return { v: t.v, q: true };
+    if (t.t === 'v') return { v: t.v, q: t.q };
+    if (t.t === 'c') return t.s === 'ANS' ? { v: ans.v, q: ans.q } : { v: t.s === 'π' ? Math.PI : Math.E, q: false };
+    if (t.t === 'root') {
+      let s = 1;
+      while (p < T.length && T[p].t === 'neg') { s = -s; p++; }
+      const a = primary(), x = s * a.v;
+      if (x < 0) fail(E.root);
+      const r = Math.sqrt(x);
+      return { v: r, q: a.q && r * r === x };
+    }
+    if (t.t === '(') {
+      const a = sum();
+      if (p >= T.length || T[p].t !== ')') fail(E.part);
+      p++;
+      switch (t.fn) {
+        case 'sin': case 'cos': case 'tan': return trig(t.fn, a.v, deg);
+        case 'asin': case 'acos': case 'atan': return arc(t.fn, a.v, deg);
+        case 'log': case 'ln': if (a.v <= 0) fail(E.log); return { v: t.fn === 'ln' ? Math.log(a.v) : Math.log10(a.v), q: false };
+        case 'abs': return { v: Math.abs(a.v), q: a.q };
+        case 'root': { if (a.v < 0) fail(E.root); const r = Math.sqrt(a.v); return { v: r, q: a.q && r * r === a.v }; }
+        default: return a;
+      }
+    }
+    fail(E.part);
+  }
+  const r = sum();
+  if (p < T.length) fail(E.part);
+  return { v: r.v || 0, q: r.q };
+}
+
+/* ───── حالة الآلة ───── */
+let toks = [], done = null, error = '', second = false;   // done = {v,q} بعد يساوي
+let deg = load('deg', true), fracMode = load('frac', false);
+let mem = load('mem', null), ans = load('ans', { v: 0, q: true }), log = load('hist', []);
+let doneText = '';
+const last = () => toks[toks.length - 1];
+
+function entry() {                         // آخر عدد كتبه المستخدم، يظهر في السطر الكبير
+  for (let i = toks.length - 1; i >= 0; i--) {
+    const t = toks[i];
+    let s = '', j = i, val;
+    if (t.t === 'd') { while (j >= 0 && toks[j].t === 'd') s = toks[j--].s + s; val = Number(s); }
+    else if (t.t === 'v') { val = t.v; s = fmt(val); j--; }
+    else if (t.t === 'c') { val = t.s === 'π' ? Math.PI : t.s === 'e' ? Math.E : ans.v; s = fmt(val); j--; }
+    else continue;
+    let pct = 0, k = i + 1;
+    while (k < toks.length && toks[k].t === 'post') { if (toks[k].s === '%') pct++; k++; }
+    if (pct) { for (let n = 0; n < pct; n++) val /= 100; s = fmt(val); }
+    return j >= 0 && toks[j].t === 'neg' && s[0] !== '−' ? '−' + s : s;
+  }
+  return '0';
+}
+function render() {
+  const out = $('out');
+  $('expr').textContent = done && doneText ? doneText : text(toks);
+  let main, sub = '';
+  if (error) main = error;
+  else if (done) {
+    const d = fmt(done.v), f = fraction(done);
+    main = f && fracMode ? f : d;
+    if (f) sub = '= ' + (fracMode ? d : f);
+  } else main = entry();
+  out.textContent = main;
+  $('sub').textContent = sub;
+  out.classList.toggle('err', !!error);
+  out.style.fontSize = '';
+  let size = error ? 22 : parseFloat(getComputedStyle(out).fontSize);
+  const min = error ? 13 : 20;            // أقل من 32 فقط للنواتج العلمية الطويلة جدًا
+  out.style.fontSize = size + 'px';
+  while (size > min && out.scrollWidth > out.clientWidth) out.style.fontSize = --size + 'px';
+  $('expr').scrollLeft = 1e6;
+  out.scrollLeft = error ? 0 : 1e6;
+  $('ang').textContent = deg ? 'DEG' : 'RAD';
+  $('frac').setAttribute('aria-pressed', fracMode);
+  $('mem').classList.toggle('on', !!(mem && mem.v));
+}
+
+/* ───── الأزرار ───── */
+const fresh = () => { if (done) { toks = []; done = null; } };
+const carry = () => { if (done) { toks = [{ t: 'v', v: done.v, q: done.q }]; done = null; } };
+const times = () => toks.push({ t: 'op', s: '×' });
+
+function digit(s) {
+  fresh();
+  if (isEnd(last()) && last().t !== 'd') times();
+  let run = '';
+  for (let i = toks.length - 1; i >= 0 && toks[i].t === 'd'; i--) run = toks[i].s + run;
+  if (s === '.') {
+    if (run.includes('.')) return;
+    if (!run) toks.push({ t: 'd', s: '0' });
+  } else {
+    if (run.replace(/\D/g, '').length >= 15) return;
+    if (run === '0') toks.pop();
+  }
+  toks.push({ t: 'd', s });
+}
+function operator(s) {
+  carry();
+  if (last() && last().t === 'root') { if (s === '−') toks.push({ t: 'neg' }); return; }
+  while (last() && last().t === 'op' && s !== '−') toks.pop();   // الجديدة تستبدل القديمة
+  if (last() && last().t === 'neg' && s === '−') toks.pop();
+  if (last() && last().t === 'root') { if (s === '−') toks.push({ t: 'neg' }); return; }
+  if (isEnd(last())) toks.push({ t: 'op', s });
+  else if (s === '−') toks.push({ t: 'neg' });
+  else if (!toks.length) toks.push({ t: 'd', s: '0' }, { t: 'op', s });
+}
+function postfix(s) { carry(); if (isEnd(last())) toks.push({ t: 'post', s }); }
+function operand(t) {
+  fresh();
+  if (last() && ((t.t === 'v' && isEnd(last())) || (last().t === 'v') || (t.fn === 'pow10' && isEnd(last())))) times();
+  toks.push(t);
+}
+function operandStart(i) {                 // بداية المعامل المنتهي عند i
+  while (i > 0 && toks[i].t === 'post') i--;
+  if (toks[i].t === 'd') while (i > 0 && toks[i - 1].t === 'd') i--;
+  else if (toks[i].t === ')') {
+    let depth = 0;
+    for (; i > 0; i--) { if (toks[i].t === ')') depth++; if (toks[i].t === '(' && --depth === 0) break; }
+  }
+  while (i > 0 && toks[i - 1].t === 'root') i--;
+  return i;
+}
+function toggleSign() {
+  if (done) { toks = [{ t: 'v', v: -done.v || 0, q: done.q }]; done = null; return; }
+  if (!isEnd(last())) {
+    if (last() && last().t === 'neg') toks.pop(); else toks.push({ t: 'neg' });
+    return;
+  }
+  let i = operandStart(toks.length - 1);
+  while (i > 0 && isEnd(toks[i - 1])) i = operandStart(i - 1);             // 2π وحدة واحدة
+  if (i > 0 && toks[i - 1].t === 'neg') toks.splice(i - 1, 1);
+  else toks.splice(i, 0, { t: 'neg' });
+}
+function equals(record) {
+  if (done) return done;
+  const a = finish(toks);
+  if (!a.length) { if (toks.length) fail(E.part); return null; }
+  const r = evaluate(a, deg, ans);
+  toks = a; done = r; doneText = text(a);
+  if (record) {
+    ans = r; save('ans', ans);
+    log.unshift({ e: doneText, v: r.v, q: r.q }); log.length = Math.min(log.length, 60); save('hist', log);
+  }
+  return r;
+}
+function memory(s) {
+  const r = equals(false);
+  if (!r) return;
+  const m = add(mem || { v: 0, q: true }, r, s);
+  if (!Number.isFinite(m.v)) fail(E.big);
+  mem = m; save('mem', mem);
+}
+const actions = {
+  mc() { mem = null; save('mem', null); },
+  mr() { if (mem) operand({ t: 'v', v: mem.v, q: mem.q }); },
+  mp() { memory(1); }, mm() { memory(-1); },
+  back() { done = null; toks.pop(); },
+  clear() { toks = []; done = null; },
+  sq() { postfix('²'); }, inv() { postfix('⁻¹'); }, fact() { postfix('!'); }, pct() { postfix('%'); },
+  root() {
+    carry();
+    if (isEnd(last())) {
+      const i = operandStart(toks.length - 1);
+      toks.splice(i, 0, { t: '(', fn: 'root' });
+      toks.push({ t: ')' });
+    } else operand({ t: 'root' });
+  },
+  pi() { operand({ t: 'c', s: 'π' }); }, e() { operand({ t: 'c', s: 'e' }); }, ans() { operand({ t: 'c', s: 'ANS' }); },
+  open() { operand({ t: '(' }); },
+  close() { carry(); toks.push({ t: ')' }); },
+  sign: toggleSign,
+  eq() { equals(true); }
+};
+function press(act) {
+  if (navigator.vibrate) navigator.vibrate(8);
+  if (act === '2nd') { second = !second; labels(); if (!error) return; }
+  if (second && act !== '2nd') { act = SECOND[act] ? SECOND[act][0] : act; second = false; labels(); }
+  if (error) {                             // أول ضغطة بعد الخطأ: ⌫ تكمل التعديل، وغيرها يبدأ من جديد
+    error = '';
+    if (act !== 'back') toks = [];
+    done = null;
+  }
+  try {
+    if (/^[\d.]$/.test(act)) digit(act);
+    else if ('+−×÷^'.includes(act)) operator(act);
+    else if (FN[act]) operand({ t: '(', fn: act });
+    else if (actions[act]) actions[act]();
+    if (toks.length > 400) toks.length = 400;
+  } catch (x) {
+    if (!(x instanceof CalcError)) throw x;
+    error = x.message; done = null;
+  }
+  render();
+}
+
+const SECOND = {
+  sin: ['asin', 'sin<sup>−1</sup>'], cos: ['acos', 'cos<sup>−1</sup>'], tan: ['atan', 'tan<sup>−1</sup>'],
+  log: ['pow10', '10<sup>x</sup>'], ln: ['exp', 'e<sup>x</sup>'], root: ['abs', '|x|']
+};
+// [الأمر، النص، النوع، الوصف]
+const KEYS = [
+  ['mc', 'MC', 'fn', 'مسح الذاكرة'], ['mr', 'MR', 'fn', 'استدعاء الذاكرة'], ['mp', 'M+', 'fn', 'إضافة إلى الذاكرة'], ['mm', 'M−', 'fn', 'طرح من الذاكرة'], ['back', '⌫', 'del', 'حذف آخر رمز'],
+  ['sin', 'sin', 'fn'], ['cos', 'cos', 'fn'], ['tan', 'tan', 'fn'], ['2nd', '2nd', 'fn', 'الوظيفة الثانية'], ['clear', 'C', 'del', 'مسح الكل'],
+  ['root', '√', 'fn', 'جذر تربيعي'], ['sq', 'x<sup>2</sup>', 'fn', 'تربيع'], ['^', 'x<sup>y</sup>', 'fn', 'أس'], ['inv', '1/x', 'fn', 'مقلوب'], ['fact', 'n!', 'fn', 'مضروب'],
+  ['pi', 'π', 'fn'], ['e', 'e', 'fn'], ['log', 'log', 'fn'], ['ln', 'ln', 'fn'], ['pct', '%', 'fn', 'نسبة مئوية'],
+  ['7', '7'], ['8', '8'], ['9', '9'], ['÷', '÷', 'op', 'قسمة'], ['open', '(', 'op', 'فتح قوس'],
+  ['4', '4'], ['5', '5'], ['6', '6'], ['×', '×', 'op', 'ضرب'], ['close', ')', 'op', 'إغلاق قوس'],
+  ['1', '1'], ['2', '2'], ['3', '3'], ['−', '−', 'op', 'طرح'], ['ans', 'ANS', 'fn', 'آخر ناتج'],
+  ['0', '0'], ['.', '.', '', 'فاصلة عشرية'], ['sign', '±', '', 'تغيير الإشارة'], ['+', '+', 'op', 'جمع'], ['eq', '=', 'eq', 'يساوي']
+];
+KEYS.forEach(([act, label, cls, aria], i) => {
+  const b = el('button', 'key ' + (cls || ''));
+  b.type = 'button'; b.dataset.k = act; b.innerHTML = label;
+  if (aria) b.setAttribute('aria-label', aria);
+  $(i < 20 ? 'p1' : 'p2').append(b);
+});
+function labels() {
+  for (const b of document.querySelectorAll('.key')) {
+    const k = b.dataset.k;
+    if (SECOND[k]) {
+      b.innerHTML = second ? SECOND[k][1] : KEYS.find(x => x[0] === k)[1];
+      if (k === 'root') b.setAttribute('aria-label', second ? 'القيمة المطلقة' : 'جذر تربيعي');
+    }
+    if (k === '2nd') { b.classList.toggle('on', second); b.setAttribute('aria-pressed', second); }
+  }
+}
+document.querySelector('.pads').addEventListener('click', e => {
+  const b = e.target.closest('.key');
+  if (!b) return;
+  if (e.detail) b.blur();
+  press(b.dataset.k);
+});
+const KB = { '*': '×', x: '×', '/': '÷', '-': '−', '+': '+', '^': '^', '(': 'open', ')': 'close', '!': 'fact', '%': 'pct', Enter: 'eq', '=': 'eq', Backspace: 'back', Escape: 'clear', Delete: 'clear', ',': '.', p: 'pi', e: 'e', s: 'sin', c: 'cos', t: 'tan', l: 'ln', g: 'log', r: 'root', a: 'ans' };
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
+  if (e.key === 'Enter' && e.target.closest('button')) return;
+  const act = /^[\d.]$/.test(e.key) ? e.key : KB[e.key];
+  if (act) { e.preventDefault(); press(act); }
+});
+
+/* ───── الهيدر والنوافذ ───── */
+$('ang').onclick = () => { deg = !deg; save('deg', deg); render(); };
+$('frac').onclick = () => { fracMode = !fracMode; save('frac', fracMode); render(); };
+function openDialog(d) {
+  if (!(history.state && history.state.guard)) history.pushState({ guard: 1 }, '');  // زر الرجوع يغلق النافذة بدل التطبيق
+  d.showModal();
+}
+function closeDialog(d) {
+  if (history.state && history.state.guard) history.back();   // popstate هو اللي هيقفل النافذة
+  else d.close();
+}
+addEventListener('popstate', () => { const d = document.querySelector('dialog[open]'); if (d) d.close(); });
+for (const d of document.querySelectorAll('dialog'))
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) closeDialog(d); });
+
+$('bTheme').onclick = () => openDialog($('dTheme'));
+$('bHist').onclick = () => { drawHistory(); openDialog($('dHist')); $('hist').scrollTop = 0; };
+$('clearHist').onclick = () => { log = []; save('hist', log); drawHistory(); };
+function drawHistory() {
+  const box = $('hist'); box.replaceChildren();
+  $('clearHist').hidden = !log.length;
+  if (!log.length) box.append(el('p', 'empty', 'لا توجد عمليات بعد'));
+  for (const h of log) {
+    const b = el('button', 'item'); b.type = 'button';
+    b.append(el('div', 'line e', h.e), el('div', 'line r', fmt(h.v)));
+    b.onclick = () => {
+      error = ''; toks = [{ t: 'v', v: h.v, q: h.q }]; done = { v: h.v, q: h.q }; doneText = h.e;
+      closeDialog($('dHist')); render();
+    };
+    box.append(b);
+  }
+}
+
+// Esc وزر الرجوع في أندرويد قد يغلقان النافذة مباشرة، فنزيل خطوة الرجوع الزائدة
+for (const d of document.querySelectorAll('dialog'))
+  d.addEventListener('close', () => { if (history.state && history.state.guard) history.back(); });
+
+const THEMES = [['dark', 'داكن'], ['light', 'فاتح'], ['night', 'أزرق ليلي'], ['emerald', 'زمردي']];
+function setTheme(t) {
+  if (!THEMES.some(x => x[0] === t)) t = 'dark';
+  document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#0A0B0E' : getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  for (const b of $('themes').children) b.setAttribute('aria-pressed', b.dataset.theme === t);
+}
+for (const [id, name] of THEMES) {
+  const b = el('button', 'theme'); b.type = 'button'; b.dataset.theme = id;
+  const m = el('div', 'mini'); m.setAttribute('aria-hidden', 'true');
+  m.append(el('i', 's', '42'));
+  for (const [c, s] of [['f', 'sin'], ['f', 'π'], ['o', '÷'], ['d', 'C'], ['k', '7'], ['k', '8'], ['o', '+'], ['q', '=']]) m.append(el('i', c, s));
+  b.append(m, name);
+  b.onclick = () => { setTheme(id); save('theme', id); };
+  $('themes').append(b);
+}
+setTheme(load('theme', 'dark'));
+
+/* ═════ حل المعادلات ═════
+   المعاملات أعداد كسرية دقيقة (BigInt)، فيُعرف الجذر المكرر وانعدام الحل بلا خطأ تقريب */
+const gcd = (a, b) => { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) [a, b] = [b, a % b]; return a; };
+const Q = (n, d = 1n) => { if (d < 0n) { n = -n; d = -d; } const g = gcd(n, d) || 1n; return { n: n / g, d: d / g }; };
+const qi = k => Q(BigInt(k)), ZERO = qi(0), ONE = qi(1);
+const qa = (a, b) => Q(a.n * b.d + b.n * a.d, a.d * b.d), qn = a => ({ n: -a.n, d: a.d }), qs = (a, b) => qa(a, qn(b));
+const qm = (...x) => x.reduce((a, b) => Q(a.n * b.n, a.d * b.d)), qd = (a, b) => Q(a.n * b.d, a.d * b.n);
+const sgn = a => a.n > 0n ? 1 : a.n < 0n ? -1 : 0;
+function num(a) {                          // تحويل دقيق إلى رقم عادي
+  if (!a.n) return 0;
+  const neg = a.n < 0n, n = neg ? -a.n : a.n;
+  let s = a.d.toString(2).length - n.toString(2).length + 64;
+  const v = Number(s >= 0 ? (n << BigInt(s)) / a.d : n / (a.d << BigInt(-s)));
+  let r = v; while (s > 1000) { r /= 2 ** 1000; s -= 1000; } while (s < -1000) { r *= 2 ** 1000; s += 1000; }
+  r /= 2 ** s;
+  return neg ? -r : r;
+}
+function parseQ(s) {                       // 3 ، −2.5 ، 1/3
+  if (!s) return ZERO;
+  const m = /^([+-]?)(\d*)(?:\.(\d*))?(?:\/([+-]?)(\d*)(?:\.(\d*))?)?$/.exec(s);
+  if (!m || !(m[2] || m[3])) return null;
+  const dec = (i, f = '') => Q(BigInt((i || '') + f || '0'), 10n ** BigInt(f.length));
+  let r = dec(m[2], m[3]);
+  if (s.includes('/')) {
+    if (!(m[5] || m[6])) return null;
+    const d = dec(m[5], m[6]); if (!d.n) return null;
+    r = qd(r, d); if (m[4] === '-') r = qn(r);
+  }
+  return m[1] === '-' ? qn(r) : r;
+}
+function fmt6(v) {
+  const a = Math.abs(v);
+  if (a === 0) return '0';
+  if (a >= 1e12 || a < 1e-9) return sci(v, 6);
+  if (a < 1e-3) return minus(trim(v.toFixed(Math.min(20, 5 - Math.floor(Math.log10(a))))));
+  return minus(trim(v.toFixed(6)));
+}
+const f6 = a => fmt6(num(a));
+const par = a => sgn(a) < 0 ? '(' + f6(a) + ')' : f6(a);
+
+/* كثيرات الحدود: المعامل الأعلى أولًا */
+const cut = p => { let i = 0; while (i < p.length && !p[i].n) i++; return p.slice(i); };
+const der = p => p.slice(0, -1).map((c, i) => qm(c, qi(p.length - 1 - i)));
+const sub = (a, b) => { const n = Math.max(a.length, b.length), g = (p, i) => p[i - n + p.length] || ZERO; return cut(Array.from({ length: n }, (_, i) => qs(g(a, i), g(b, i)))); };
+function divmod(a, b) {
+  const r = a.slice(), q = [];
+  while (r.length >= b.length) {
+    const k = qd(r[0], b[0]); q.push(k);
+    for (let i = 0; i < b.length; i++) r[i] = qs(r[i], qm(k, b[i]));
+    r.shift();
+  }
+  return [q, cut(r)];
+}
+const monic = p => p.map(c => qd(c, p[0]));
+const pgcd = (a, b) => { while (b.length) [a, b] = [b, divmod(a, b)[1]]; return monic(a); };
+function squareFree(f) {                   // خوارزمية Yun: [العامل، التكرار]
+  const out = []; f = monic(f);
+  const d0 = der(f), a0 = pgcd(f, d0);
+  let b = divmod(f, a0)[0], d = sub(divmod(d0, a0)[0], der(b));
+  for (let i = 1; b.length > 1; i++) {
+    const a = pgcd(b, d);
+    if (a.length > 1) out.push([a, i]);
+    b = divmod(b, a)[0]; d = sub(d.length ? divmod(d, a)[0] : [], der(b));
+  }
+  return out;
+}
+function realCount(f) {                    // مبرهنة Sturm: عدد الجذور الحقيقية المختلفة
+  const s = [f, der(f)];
+  for (;;) { const r = divmod(s[s.length - 2], s[s.length - 1])[1]; if (!r.length) break; s.push(r.map(qn)); }
+  const ch = side => { let c = 0, prev = 0; for (const p of s) { const g = sgn(p[0]) * (side < 0 && p.length % 2 === 0 ? -1 : 1); if (prev && g !== prev) c++; prev = g; } return c; };
+  return ch(-1) - ch(1);
+}
+
+/* أعداد مركبة [حقيقي، تخيلي] */
+const ca = (a, b) => [a[0] + b[0], a[1] + b[1]], cs = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const cm = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+const cd = (a, b) => { const m = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / m, (a[1] * b[0] - a[0] * b[1]) / m]; };
+const csq = a => { const r = Math.hypot(a[0], a[1]), x = Math.sqrt((r + Math.abs(a[0])) / 2); if (!x) return [0, 0]; const y = Math.abs(a[1]) / (2 * x), s = a[1] < 0 ? -1 : 1; return a[0] >= 0 ? [x, s * y] : [y, s * x]; };
+
+function depress3([a, b, c, d]) {          // x = t − b/3a
+  const p = qd(qs(qm(qi(3), a, c), qm(b, b)), qm(qi(3), a, a));
+  const q = qd(qa(qs(qm(qi(2), b, b, b), qm(qi(9), a, b, c)), qm(qi(27), a, a, d)), qm(qi(27), a, a, a));
+  const D = qa(qd(qm(q, q), qi(4)), qd(qm(p, p, p), qi(27)));
+  return { p, q, D, h: qd(b, qm(qi(3), a)) };
+}
+function cardano(p, q, D, h) {
+  if (D < 0) {
+    const m = 2 * Math.sqrt(-p / 3), th = Math.acos(Math.max(-1, Math.min(1, 3 * q / (p * m))));
+    return [0, 1, 2].map(k => [m * Math.cos((th - 2 * Math.PI * k) / 3) - h, 0]);
+  }
+  const u = Math.cbrt(-q / 2 - (q < 0 ? -1 : 1) * Math.sqrt(D)), v = u ? -p / (3 * u) : 0;
+  return [[u + v - h, 0], [-(u + v) / 2 - h, Math.sqrt(3) / 2 * (u - v)], [-(u + v) / 2 - h, -Math.sqrt(3) / 2 * (u - v)]];
+}
+function depress4([a, b, c, d, e]) {       // x = y − b/4a
+  b = qd(b, a); c = qd(c, a); d = qd(d, a); e = qd(e, a);
+  const b2 = qm(b, b);
+  const p = qs(c, qd(qm(qi(3), b2), qi(8)));
+  const q = qa(qs(d, qd(qm(b, c), qi(2))), qd(qm(b2, b), qi(8)));
+  const r = qs(qa(qs(e, qd(qm(b, d), qi(4))), qd(qm(b2, c), qi(16))), qd(qm(qi(3), b2, b2), qi(256)));
+  let m = 0;
+  if (q.n) {                               // m³ + p m² + (p²/4 − r) m − q²/8 = 0
+    const z = depress3([ONE, p, qs(qd(qm(p, p), qi(4)), r), qd(qm(q, q), qi(-8))]);
+    m = Math.max(...cardano(num(z.p), num(z.q), sgn(z.D) < 0 ? num(z.D) : Math.max(0, num(z.D)), num(z.h)).filter((x, i) => i === 0 || sgn(z.D) <= 0).map(x => x[0]));
+  }
+  return { p, q, r, m, h: qd(b, qi(4)) };
+}
+function ferrari(f) {
+  const { p, q, r, m, h } = depress4(f), P = num(p), H = num(h), out = [];
+  if (!q.n) {
+    const s = csq([num(qs(qm(p, p), qm(qi(4), r))), 0]);
+    for (const k of [1, -1]) { const y = csq([(-P + k * s[0]) / 2, k * s[1] / 2]); out.push([y[0] - H, y[1]], [-y[0] - H, -y[1]]); }
+  } else {
+    const s = Math.sqrt(2 * m);
+    for (const k of [1, -1]) { const w = csq([-(2 * P + 2 * m + k * 2 * num(q) / s), 0]); for (const j of [1, -1]) out.push([(k * s + j * w[0]) / 2 - H, j * w[1] / 2]); }
+  }
+  return out;
+}
+function simpleRoots(f) {                  // جذور عامل بلا تكرار
+  const n = f.length - 1;
+  if (!f[n].n) return [{ re: 0, im: 0, x: ZERO }, ...(n > 1 ? simpleRoots(f.slice(0, -1)) : [])];
+  if (n === 1) { const x = qn(qd(f[1], f[0])); return [{ re: num(x), im: 0, x }]; }
+  const c = monic(f).map(num);
+  let z;
+  if (n === 2) {
+    const D = num(qs(qm(f[1], f[1]), qm(qi(4), f[0], f[2]))), a = num(f[0]), b = num(f[1]);
+    if (D < 0) z = [[-b / (2 * a), Math.sqrt(-D) / (2 * a)], [-b / (2 * a), -Math.sqrt(-D) / (2 * a)]];
+    else { const t = -(b + (b < 0 ? -1 : 1) * Math.sqrt(D)) / 2; z = [[t / a, 0], [num(f[2]) / t, 0]]; }
+  } else {
+    const t = n === 3 ? depress3(f) : null;
+    z = t ? cardano(num(t.p), num(t.q), num(t.D), num(t.h)) : ferrari(f);
+    // تحسين الدقة بطريقة Aberth انطلاقًا من ناتج القانون
+    const scale = Math.max(...z.map(r => Math.hypot(...r)));
+    z = z.map((r, i) => ca(r, [scale * 1e-9 * (i + 1), scale * 1e-9 * (i % 2 ? 1 : -1)]));
+    for (let it = 0; it < 80; it++) {
+      let move = 0;
+      z.forEach((r, i) => {
+        let v = [1, 0], d = [0, 0];
+        for (let k = 1; k <= n; k++) { d = ca(cm(d, r), v); v = ca(cm(v, r), [c[k], 0]); }
+        if ((!v[0] && !v[1]) || (!d[0] && !d[1])) return;
+        const w = cd(v, d);
+        let s = [0, 0];
+        z.forEach((o, j) => { if (j !== i) { const g = cs(r, o); if (g[0] || g[1]) s = ca(s, cd([1, 0], g)); } });
+        const st = cd(w, cs([1, 0], cm(w, s)));
+        if (!Number.isFinite(st[0] + st[1])) return;
+        z[i] = cs(r, st); move = Math.max(move, Math.hypot(...st) / (Math.hypot(...z[i]) || 1));
+      });
+      if (move < 1e-15) break;
+    }
+  }
+  const k = realCount(f);
+  z.sort((a, b) => Math.abs(a[1]) / Math.hypot(...a) - Math.abs(b[1]) / Math.hypot(...b));
+  const out = z.slice(0, k).map(r => {
+    const g = nearFraction(r[0], 1000);
+    if (g) {                               // هل الجذر كسر دقيق؟ نتحقق بالتعويض
+      const x = Q(BigInt(g[0]) * (r[0] < 0 ? -1n : 1n), BigInt(g[1]));
+      if (!f.reduce((s, q) => qa(qm(s, x), q), ZERO).n) return { re: num(x), im: 0, x };
+    }
+    return { re: r[0], im: 0 };
+  });
+  const cx = z.slice(k).filter(r => r[1] > 0);
+  for (const r of cx) { const re = Math.abs(r[0]) < 1e-12 * Math.hypot(...r) ? 0 : r[0]; out.push({ re, im: r[1] }, { re, im: -r[1] }); }
+  return out;
+}
+function solvePoly(f) {
+  const roots = [];
+  for (const [g, m] of squareFree(f)) for (const r of simpleRoots(g)) roots.push({ ...r, m });
+  return roots.sort((a, b) => (a.im !== 0) - (b.im !== 0) || a.re - b.re || Math.abs(a.im) - Math.abs(b.im) || b.im - a.im);
+}
+const det = M => M.length === 1 ? M[0][0] : M.reduce((s, row, i) => {
+  const t = qm(row[0], det(M.filter((_, j) => j !== i).map(r => r.slice(1)))); return i % 2 ? qs(s, t) : qa(s, t); }, ZERO);
+function rank(M) {
+  M = M.map(r => r.slice()); let r = 0;
+  for (let c = 0; c < M[0].length && r < M.length; c++) {
+    const i = M.findIndex((row, k) => k >= r && row[c].n); if (i < 0) continue;
+    [M[r], M[i]] = [M[i], M[r]];
+    for (let k = r + 1; k < M.length; k++) { const t = qd(M[k][c], M[r][c]); M[k] = M[k].map((v, j) => qs(v, qm(t, M[r][j]))); }
+    r++;
+  }
+  return r;
+}
+
+/* واجهة الحل */
+const TYPES = [
+  { n: 'الدرجة الأولى', deg: 1 }, { n: 'الدرجة الثانية', deg: 2 }, { n: 'الدرجة الثالثة', deg: 3 },
+  { n: 'الدرجة الرابعة', deg: 4 }, { n: 'معادلتان', sys: 2 }, { n: '3 معادلات', sys: 3 }
+];
+const LOW = '₀₁₂₃₄', POW = ['', 'x', 'x²', 'x³', 'x⁴'], VARS = ['x', 'y', 'z'];
+let type = 1, focused = null;
+const values = TYPES.map(() => ({}));
+const latin = s => s.replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x6F0).replace(/[٫,،]/g, '.').replace(/[−–—]/g, '-').replace(/[÷⁄]/g, '/').replace(/[^\d./+-]/g, '');
+
+TYPES.forEach((t, i) => { const b = el('button', '', t.n); b.type = 'button'; b.onclick = () => { type = i; drawForm(); }; $('types').append(b); });
+function drawForm() {
+  const t = TYPES[type], box = $('coefs'), cols = t.sys ? t.sys + 1 : t.deg + 1;
+  [...$('types').children].forEach((b, i) => b.setAttribute('aria-pressed', i === type));
+  box.replaceChildren(); $('result').replaceChildren(); focused = null;
+  box.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
+  for (let r = 0; r < (t.sys || 1); r++) for (let c = 0; c < cols; c++) {
+    const id = 'abcde'[c] + (t.sys ? LOW[r + 1] : ''), l = el('label', '', id), i = el('input');
+    i.type = 'text'; i.inputMode = 'decimal'; i.autocomplete = 'off'; i.maxLength = 24; i.placeholder = '0'; i.dataset.id = id;
+    i.value = minus(values[type][id] || '');
+    i.enterKeyHint = 'go';
+    i.onfocus = () => { focused = i; };
+    i.oninput = () => {
+      const raw = latin(i.value), v = raw.replace('-', '−');
+      if (v !== i.value) { const at = i.selectionStart; i.value = v; i.setSelectionRange(at, at); }
+      values[type][id] = raw; changed();
+    };
+    l.append(i); box.append(l);
+  }
+  preview();
+}
+function changed() { for (const i of $('coefs').querySelectorAll('.bad')) i.classList.remove('bad'); $('result').replaceChildren(); preview(); }
+function read() {
+  let ok = true;
+  const v = [...$('coefs').querySelectorAll('input')].map(i => { const q = parseQ(latin(i.value)); if (!q) { ok = false; i.classList.add('bad'); } return q; });
+  return ok ? v : null;
+}
+function side(cs, names) {                 // 1,−5,6 ← x² − 5x + 6
+  let s = '';
+  cs.forEach((c, i) => {
+    if (!c || !c.n) return;
+    const neg = c.n < 0n, a = neg ? qn(c) : c, one = a.n === a.d && names[i];
+    s += (s ? (neg ? ' − ' : ' + ') : (neg ? '−' : '')) + (one ? '' : f6(a)) + names[i];
+  });
+  return s || '0';
+}
+function preview() {
+  const t = TYPES[type], v = [...$('coefs').querySelectorAll('input')].map(i => parseQ(latin(i.value)) || ZERO), box = $('preview');
+  box.replaceChildren();
+  if (t.deg) {
+    const blank = v.every(x => !x.n);
+    box.append(el('div', '', blank ? Array.from({ length: t.deg + 1 }, (_, i) => 'abcde'[i] + POW[t.deg - i]).join(' + ') + ' = 0' : side(v, POW.slice(0, t.deg + 1).reverse()) + ' = 0'));
+  } else for (let r = 0; r < t.sys; r++) {
+    const row = v.slice(r * (t.sys + 1), (r + 1) * (t.sys + 1)), blank = row.every(x => !x.n);
+    box.append(el('div', '', blank ? Array.from({ length: t.sys }, (_, i) => 'abc'[i] + LOW[r + 1] + VARS[i]).join(' + ') + ' = ' + 'abcd'[t.sys] + LOW[r + 1] : side(row.slice(0, -1), VARS) + ' = ' + f6(row[t.sys])));
+  }
+}
+$('sign').onpointerdown = e => e.preventDefault();  // تبقى الخانة محددة
+$('sign').onclick = () => {
+  const i = focused || $('coefs').querySelector('input');
+  i.focus(); i.value = i.value[0] === '−' ? i.value.slice(1) : '−' + i.value;
+  values[type][i.dataset.id] = latin(i.value); changed();
+};
+$('wipe').onclick = () => { values[type] = {}; drawForm(); };
+$('bSolve').onclick = () => openDialog($('dSolve'));
+
+$('form').onsubmit = e => {
+  e.preventDefault();
+  if (document.activeElement) document.activeElement.blur();
+  const v = read(), box = $('result'), t = TYPES[type];
+  box.replaceChildren();
+  const card = title => { const c = el('section', 'res'); c.append(el('h3', '', title)); box.append(c); return c; };
+  if (!v) { card('خطأ في الإدخال').append(el('p', 'bad', 'أدخل أعدادًا صحيحة أو عشرية أو كسورًا مثل ' + iso('1/2'))); return; }
+  const R = card('الحل'), S = card('الخطوات');
+  const say = s => S.append(el('p', '', s)), math = s => S.append(el('div', 'm', s));
+  if (t.deg) polyResult(v, t.deg, R, say, math); else systemResult(v, t.sys, R, say, math);
+  R.scrollIntoView({ block: 'nearest' });
+};
+function rootText(r) {
+  if (!r.im) return fmt6(r.re);
+  const m = fmt6(Math.abs(r.im)), im = (m === '1' ? '' : m) + 'i';
+  return r.re ? `${fmt6(r.re)} ${r.im < 0 ? '−' : '+'} ${im}` : (r.im < 0 ? '−' : '') + im;
+}
+const exactText = x => x && x.d !== 1n && x.d <= 1000n && String(x.n).length < 13 ? `= ${minus(String(x.n))}/${x.d}` : '';
+function polyResult(v, degree, R, say, math) {
+  const f = cut(v), n = f.length - 1, names = ['', 'الأولى', 'الثانية', 'الثالثة', 'الرابعة'];
+  if (n < 1) {
+    R.append(el('p', 'bad', f.length ? 'لا يوجد حل' : 'عدد لا نهائي من الحلول'));
+    say(f.length ? 'كل معاملات x أصفار، فتبقى مساواة خاطئة:' : 'كل المعاملات أصفار، فالمساواة صحيحة لأي قيمة x:');
+    math((f.length ? f6(f[0]) : '0') + ' = 0');
+    return;
+  }
+  if (n < degree) say(`المعامل ${iso('a')} يساوي صفرًا، فالمعادلة من الدرجة ${names[n]}.`);
+  const roots = solvePoly(f);
+  let i = 0;
+  for (const r of roots) {
+    const d = el('div', 'root'); i++;
+    d.append(el('span', '', (n === 1 ? 'x' : 'x' + (r.m > 1 ? Array.from({ length: r.m }, (_, k) => LOW[i + k]).join('') .split('').join(',') : LOW[i])) + ' = ' + rootText(r)));
+    i += r.m - 1;
+    const ex = exactText(r.x); if (ex) d.append(el('small', '', ex));
+    if (r.m > 1) { const s = el('small', '', 'جذر مكرر ' + ['', '', 'مرتين', '3 مرات', '4 مرات'][r.m]); s.dir = 'rtl'; d.append(s); }
+    else if (r.im) { const s = el('small', '', 'جذر مركب'); s.dir = 'rtl'; d.append(s); }
+    R.append(d);
+  }
+  const L = n < degree ? 'المعاملات بعد حذف الصفر:' : 'القيم:';
+  if (n > 1) { say(L); math(f.map((c, k) => 'abcde'[k] + ' = ' + f6(c)).join(',  ')); }
+  const [a, b, c, d] = f;
+  if (n === 1) { say('القانون:'); math('ax + b = 0   ⇒   x = −b ÷ a'); say('التعويض:'); math(`x = −${par(b)} ÷ ${par(a)} = ${rootText(roots[0])}`); return; }
+  if (n === 2) {
+    const D = qs(qm(b, b), qm(qi(4), a, c));
+    say('المميز:'); math('Δ = b² − 4ac'); math(`Δ = ${par(b)}² − 4×${par(a)}×${par(c)} = ${f6(D)}`);
+    say(sgn(D) > 0 ? 'المميز موجب: جذران حقيقيان مختلفان.' : sgn(D) ? 'المميز سالب: جذران مركبان مترافقان.' : 'المميز صفر: جذر حقيقي مكرر.');
+    say('القانون العام:'); math('x = (−b ± √Δ) ÷ 2a'); math(`x = (${f6(qn(b))} ± √${par(D)}) ÷ ${par(qm(qi(2), a))}`);
+    return;
+  }
+  if (n === 3) {
+    const z = depress3(f), D = sgn(z.D);
+    say('قانون كاردانو، بالتعويض:'); math('x = t − b/3a   ⇒   t³ + pt + q = 0');
+    math(`p = (3ac − b²) ÷ 3a² = ${f6(z.p)}`); math(`q = (2b³ − 9abc + 27a²d) ÷ 27a³ = ${f6(z.q)}`);
+    math(`Δ = (q/2)² + (p/3)³ = ${f6(z.D)}`);
+    if (D < 0) {
+      const m = 2 * Math.sqrt(-num(z.p) / 3), th = Math.acos(Math.max(-1, Math.min(1, 3 * num(z.q) / (num(z.p) * m))));
+      say('Δ سالب: ثلاثة جذور حقيقية مختلفة، بالصيغة المثلثية (بالراديان):');
+      math('t = 2√(−p/3) × cos((θ − 2πk)/3),  k = 0, 1, 2'); math(`2√(−p/3) = ${fmt6(m)},  θ = ${fmt6(th)}`);
+    } else if (D > 0) {
+      const s = Math.sqrt(num(z.D)), h = -num(z.q) / 2;
+      say('Δ موجب: جذر حقيقي واحد وجذران مركبان:');
+      math('t = ∛(−q/2 + √Δ) + ∛(−q/2 − √Δ)'); math(`t = ∛(${fmt6(h + s)}) + ∛(${fmt6(h - s)})`);
+    } else { say('Δ يساوي صفرًا: يوجد جذر مكرر.'); if (z.p.n) { math(`t₁ = 3q/p = ${f6(qd(qm(qi(3), z.q), z.p))}`); math(`t₂ = t₃ = −3q/2p = ${f6(qd(qm(qi(-3), z.q), qm(qi(2), z.p)))}`); } else math('t₁ = t₂ = t₃ = 0'); }
+    math(`x = t − ${par(z.h)}`);
+    return;
+  }
+  const z = depress4(f);
+  say('طريقة فيراري، بالتعويض:'); math('x = y − b/4a   ⇒   y⁴ + py² + qy + r = 0');
+  math(`p = ${f6(z.p)},  q = ${f6(z.q)},  r = ${f6(z.r)}`);
+  if (!z.q.n) {
+    say('q يساوي صفرًا، فالمعادلة تربيعية في y²:'); math('y² = (−p ± √(p² − 4r)) ÷ 2');
+    math(`y² = (${f6(qn(z.p))} ± √${par(qs(qm(z.p, z.p), qm(qi(4), z.r)))}) ÷ 2`);
+  } else {
+    say('المعادلة المساعدة:'); math('m³ + pm² + (p²/4 − r)m − q²/8 = 0'); math(`m = ${fmt6(z.m)}`);
+    say('ثم معادلتان تربيعيتان:'); math('y² ∓ √(2m)·y + (p/2 + m ± q/(2√(2m))) = 0'); math(`√(2m) = ${fmt6(Math.sqrt(2 * z.m))}`);
+  }
+  math(`x = y − ${par(z.h)}`);
+}
+function systemResult(v, n, R, say, math) {
+  const M = Array.from({ length: n }, (_, r) => v.slice(r * (n + 1), (r + 1) * (n + 1))), A = M.map(r => r.slice(0, n)), D = det(A);
+  const Dk = VARS.slice(0, n).map((_, k) => det(M.map(r => r.slice(0, n).map((c, j) => j === k ? r[n] : c))));
+  say('قاعدة كرامر، بالمحددات:');
+  if (n === 2) {
+    const [[a1, b1, c1], [a2, b2, c2]] = M;
+    math('D = a₁b₂ − a₂b₁'); math(`D = ${par(a1)}×${par(b2)} − ${par(a2)}×${par(b1)} = ${f6(D)}`);
+    math(`Dx = c₁b₂ − c₂b₁ = ${par(c1)}×${par(b2)} − ${par(c2)}×${par(b1)} = ${f6(Dk[0])}`);
+    math(`Dy = a₁c₂ − a₂c₁ = ${par(a1)}×${par(c2)} − ${par(a2)}×${par(c1)} = ${f6(Dk[1])}`);
+  } else {
+    math('D = a₁(b₂c₃ − b₃c₂) − a₂(b₁c₃ − b₃c₁) + a₃(b₁c₂ − b₂c₁)'); math(`D = ${f6(D)}`);
+    say('لكل مجهول محدد يحل فيه عمود d محل عمود معاملاته:');
+    math(Dk.map((d, k) => `D${VARS[k]} = ${f6(d)}`).join(',  '));
+  }
+  if (!D.n) {
+    const inf = rank(A) === rank(M);
+    R.append(el('p', 'bad', inf ? 'عدد لا نهائي من الحلول' : 'لا يوجد حل'));
+    say('المحدد D يساوي صفرًا، ' + (inf ? 'والمعادلات متوافقة وغير مستقلة، فالحلول لا نهائية.' : 'والمعادلات متناقضة، فلا يوجد حل مشترك.'));
+    return;
+  }
+  Dk.forEach((d, k) => {
+    const x = qd(d, D), row = el('div', 'root'); row.append(el('span', '', `${VARS[k]} = ${f6(x)}`));
+    const ex = exactText(x); if (ex) row.append(el('small', '', ex));
+    R.append(row); math(`${VARS[k]} = D${VARS[k]} ÷ D = ${par(d)} ÷ ${par(D)} = ${f6(x)}`);
+  });
+}
+
+/* ───── التشغيل ───── */
+drawForm(); render();
+addEventListener('resize', render);
+if ('serviceWorker' in navigator && location.protocol.startsWith('http'))
+  addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+</script>
+</body>
+</html>
