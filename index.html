@@ -181,6 +181,32 @@ select.tin{direction:rtl;font-size:16px;text-align-last:center}
 .tgrid{display:grid;gap:6px;direction:ltr}
 .tcells{display:inline-grid;gap:4px 16px;direction:ltr;unicode-bidi:isolate;font-size:19px;font-weight:700;border:solid var(--muted);border-width:0 2px;border-radius:8px;padding:4px 14px}
 .tscroll{overflow-x:auto;direction:ltr}
+
+/* ───── الأنماط ───── */
+#types{display:flex;overflow-x:auto;scrollbar-width:thin;padding-bottom:6px}
+#types button{flex:0 0 auto;padding:0 14px;white-space:nowrap}
+.mgroup{display:grid;gap:6px;padding-bottom:12px}
+.mgroup+.mgroup{border-top:4px solid var(--line);padding-top:12px}
+.mode{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:6px 14px;text-align:right;border-radius:14px;background:var(--card);color:var(--text)}
+.mode i{flex:0 0 28px;height:28px;line-height:28px;border-radius:8px;text-align:center;font-style:normal;font-weight:700;font-size:15px;background:var(--key);color:var(--accent);direction:ltr}
+.mode span{min-width:0}
+.mode b{display:block;width:fit-content;font-size:16px;font-weight:600;line-height:1.4}
+.mode small{display:block;font-size:13px;line-height:1.5;color:var(--muted)}
+.tarea{font-family:inherit;height:92px;padding:8px 10px;resize:vertical;text-align:left;line-height:1.5}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:baseline;text-align:right;font-size:15px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;direction:ltr;text-align:left;font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.kv dd.big{font-size:24px;white-space:normal}
+.ttable{max-height:52vh;overflow:auto;direction:ltr}
+.ttable table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:16px}
+.ttable th{position:sticky;top:0;background:var(--card);color:var(--accent);border-bottom:2px solid var(--line)}
+.ttable th,.ttable td{padding:8px 10px;text-align:right}
+.ttable tr:nth-child(even) td{background:var(--key);color:var(--key-t)}
+.ttable td.na{direction:rtl;font-size:13px}
+.ans{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:21px;font-weight:700;line-height:1.7}
+.ans em{font-style:normal;font-size:16px;font-weight:600;color:var(--accent)}
+#bTabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+#dStat .tout:empty{display:none}
 </style>
 </head>
 <body>
@@ -286,6 +312,55 @@ select.tin{direction:rtl;font-size:16px;text-align-last:center}
   </div>
 </dialog>
 
+<dialog id="dMode" class="full" aria-labelledby="h5">
+  <div class="bar"><h2 id="h5">الأنماط</h2><button class="btn" data-close>رجوع</button></div>
+  <div class="body" id="modes"></div>
+</dialog>
+<dialog id="dBase" class="full" aria-labelledby="h6">
+  <div class="bar"><h2 id="h6"><span class="ltr">BASE-N</span></h2><button class="btn" data-close>رجوع</button></div>
+  <div class="body">
+    <div class="types tabs" id="bTabs"></div>
+    <div class="trow"><label class="tl"><span id="bLabel"></span><input class="tin" id="bIn" type="text" inputmode="text" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="200"></label></div>
+    <div class="act"><button type="button" class="btn main" id="bGo">احسب</button></div>
+    <div class="tbox" id="bBox" hidden><h3>النتيجة</h3><div class="tout" id="bOut" aria-live="polite"></div></div>
+  </div>
+</dialog>
+<dialog id="dTable" class="full" aria-labelledby="h7">
+  <div class="bar"><h2 id="h7"><span class="ltr">TABLE</span></h2><button class="btn" data-close>رجوع</button></div>
+  <div class="body">
+    <p class="tunit">وحدة الزاوية: <span class="ltr" id="tbUnit"></span></p>
+    <div class="trow"><label class="tl"><span class="ltr">f(x)</span><input class="tin" id="tbF" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="x^2"></label></div>
+    <div class="trow"><label class="tl">من<input class="tin" id="tbA" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0"></label><label class="tl">إلى<input class="tin" id="tbB" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="3"></label><label class="tl">الخطوة<input class="tin" id="tbH" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="1"></label></div>
+    <div class="act"><button type="button" class="btn main" id="tbGo">اعمل الجدول</button></div>
+    <div class="tbox" id="tbBox" hidden><div class="tout" id="tbOut" aria-live="polite"></div></div>
+  </div>
+</dialog>
+<dialog id="dStat" class="full" aria-labelledby="h8">
+  <div class="bar"><h2 id="h8"><span class="ltr">STAT/DISTR</span></h2><button class="btn" data-close>رجوع</button></div>
+  <div class="body">
+    <div class="tbox"><h3>إحصاء (متغير واحد)</h3>
+      <div class="trow"><label class="tl">الأرقام، بينها مسافة أو فاصلة<textarea class="tin tarea" id="sIn" inputmode="text" autocomplete="off" spellcheck="false" placeholder="2, 4, 4, 5"></textarea></label></div>
+      <div class="act"><button type="button" class="btn main" id="sGo">احسب</button></div>
+      <div class="tout" id="sOut" aria-live="polite"></div>
+    </div>
+    <div class="tbox"><h3>التوزيع الطبيعي</h3>
+      <div class="trow" id="nIn1"></div><div class="trow" id="nIn2"></div>
+      <div class="act"><button type="button" class="btn main" id="nGo">احسب</button></div>
+      <div class="tout" id="nOut" aria-live="polite"></div>
+    </div>
+    <div class="tbox"><h3>العكس: من المساحة إلى <span class="ltr">z</span></h3>
+      <div class="trow" id="iIn"></div>
+      <div class="act"><button type="button" class="btn main" id="iGo">احسب</button></div>
+      <div class="tout" id="iOut" aria-live="polite"></div>
+    </div>
+    <div class="tbox"><h3>توزيع ذي الحدين</h3>
+      <div class="trow" id="kIn"></div>
+      <div class="act"><button type="button" class="btn main" id="kGo">احسب</button></div>
+      <div class="tout" id="kOut" aria-live="polite"></div>
+    </div>
+  </div>
+</dialog>
+
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -328,7 +403,20 @@ const E = {
   noInv: `المصفوفة ليس لها معكوس (المحدد = ${iso('0')})`,
   arg0: 'الزاوية غير معرّفة للعدد صفر',
   numFirst: 'اكتب البسط الأول',
-  denFirst: 'اكتب المقام الأول'
+  denFirst: 'اكتب المقام الأول',
+  digit: (ch, name) => `الرقم ${iso(ch)} مش موجود في النظام ${name}`,
+  limits: 'اكتب البداية والنهاية والخطوة',
+  step0: 'الخطوة لا يمكن أن تكون صفرًا',
+  stepDir: 'إشارة الخطوة عكس اتجاه الفترة',
+  rowsMax: `قلّل عدد الصفوف (الحد ${iso('200')})`,
+  rowsMin: 'الجدول محتاج صفين على الأقل',
+  list: 'اكتب الأرقام الأول',
+  sigma: `الانحراف ${iso('σ')} لازم يكون أكبر من صفر`,
+  order: `لازم ${iso('b')} تكون أكبر من ${iso('a')} أو تساويها`,
+  area: `المساحة لازم تكون بين ${iso('0')} و${iso('1')}`,
+  trials: `لازم ${iso('n')} يكون عددًا صحيحًا من ${iso('1')} إلى ${iso('100000')}`,
+  prob: `الاحتمال ${iso('p')} لازم يكون من ${iso('0')} إلى ${iso('1')}`,
+  wins: `لازم ${iso('k')} يكون عددًا صحيحًا من ${iso('0')} إلى ${iso('n')}`
 };
 const fail = m => { throw new CalcError(m); };
 
@@ -847,7 +935,7 @@ const no = () => toast('مش مدعوم');
 const exp10 = seq('×', '1', '0', '^');
 const PAD = [
   { main: 'SHIFT', act: 'S', cls: 's', aria: 'SHIFT' }, { main: 'ALPHA', act: 'A', cls: 'a', aria: 'ALPHA' }, { main: '▲', cap: 'السجل', act: click('bHist'), id: 'hist', aria: 'السجل' },
-  { main: 'MODE', act: click('bTools'), id: 'mode', alt: 'SETUP', run2: click('bTheme'), aria: 'الأدوات، ومع SHIFT الثيمات' }, { main: 'S⇔D', act: click('frac'), id: 'sd', cls: 'sd', aria: 'تبديل الكسر والعشري' },
+  { main: 'MODE', act: () => { openDialog($('dMode')); $('modes').scrollTop = 0; }, id: 'mode', alt: 'SETUP', run2: click('bTheme'), aria: 'الأنماط، ومع SHIFT الثيمات' }, { main: 'S⇔D', act: click('frac'), id: 'sd', cls: 'sd', aria: 'تبديل الكسر والعشري' },
 
   { main: 'SOLVE', act: click('bSolve'), id: 'solve', aria: 'حل معادلة' }, { main: 'd/dx', act: tool(2), id: 'ddx', aria: 'المشتقة' }, { main: '▼', cap: 'ANS', act: 'ans', aria: 'آخر ناتج' },
   { main: '∫dx', act: tool(2, () => $('cA').scrollIntoView({ block: 'center' })), id: 'int', aria: 'التكامل' }, { main: 'x<sup>−1</sup>', act: 'inv', alt: 'x!', run2: 'fact', aria: 'مقلوب' },
@@ -1107,11 +1195,15 @@ function simpleRoots(f) {                  // جذور عامل بلا تكرا�
     else { const t = -(b + (b < 0 ? -1 : 1) * Math.sqrt(D)) / 2; z = [[t / a, 0], [num(f[2]) / t, 0]]; }
   } else {
     const t = n === 3 ? depress3(f) : null;
-    z = t ? cardano(num(t.p), num(t.q), num(t.D), num(t.h)) : ferrari(f);
+    if (n < 5) z = t ? cardano(num(t.p), num(t.q), num(t.D), num(t.h)) : ferrari(f);
+    else {                                 // لا قانون للدرجة الخامسة: تخمين دائري ثم Aberth
+      const rad = 1 + Math.max(...c.slice(1).map(Math.abs));
+      z = Array.from({ length: n }, (_, k) => [rad * Math.cos(2 * Math.PI * k / n + 0.4), rad * Math.sin(2 * Math.PI * k / n + 0.4)]);
+    }
     // تحسين الدقة بطريقة Aberth انطلاقًا من ناتج القانون
     const scale = Math.max(...z.map(r => Math.hypot(...r)));
     z = z.map((r, i) => ca(r, [scale * 1e-9 * (i + 1), scale * 1e-9 * (i % 2 ? 1 : -1)]));
-    for (let it = 0; it < 80; it++) {
+    for (let it = 0; it < (n < 5 ? 80 : 200); it++) {
       let move = 0;
       z.forEach((r, i) => {
         let v = [1, 0], d = [0, 0];
@@ -1162,21 +1254,24 @@ function rank(M) {
 /* واجهة الحل */
 const TYPES = [
   { n: 'الدرجة الأولى', deg: 1 }, { n: 'الدرجة الثانية', deg: 2 }, { n: 'الدرجة الثالثة', deg: 3 },
-  { n: 'الدرجة الرابعة', deg: 4 }, { n: 'معادلتان', sys: 2 }, { n: '3 معادلات', sys: 3 }
+  { n: 'الدرجة الرابعة', deg: 4 }, { n: 'معادلتان', sys: 2 }, { n: '3 معادلات', sys: 3 },
+  { n: 'الدرجة الخامسة', deg: 5 }, { n: '4 معادلات', sys: 4 },
+  ...[[2, 'ax²+bx+c'], [3, 'ax³+bx²+cx+d'], [4, 'ax⁴+bx³+cx²+dx+e']].flatMap(([d, p]) => ['≥', '>', '≤', '<'].map(s => ({ n: `${p} ${s} 0`, deg: d, ineq: s })))
 ];
-const LOW = '₀₁₂₃₄', POW = ['', 'x', 'x²', 'x³', 'x⁴'], VARS = ['x', 'y', 'z'];
+const LOW = '₀₁₂₃₄₅', POW = ['', 'x', 'x²', 'x³', 'x⁴', 'x⁵'], VARS = ['x', 'y', 'z', 't'];
 let type = 1, focused = null;
 const values = TYPES.map(() => ({}));
 const latin = s => s.replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x6F0).replace(/[٫,،]/g, '.').replace(/[−–—]/g, '-').replace(/[÷⁄]/g, '/').replace(/[^\d./+-]/g, '');
 
-TYPES.forEach((t, i) => { const b = el('button', '', t.n); b.type = 'button'; b.onclick = () => { type = i; drawForm(); }; $('types').append(b); });
+TYPES.forEach((t, i) => { const b = el('button', '', t.ineq ? iso(t.n) : t.n); b.type = 'button'; b.onclick = () => { type = i; drawForm(); }; $('types').append(b); });
 function drawForm() {
   const t = TYPES[type], box = $('coefs'), cols = t.sys ? t.sys + 1 : t.deg + 1;
   [...$('types').children].forEach((b, i) => b.setAttribute('aria-pressed', i === type));
+  $('types').children[type].scrollIntoView({ block: 'nearest', inline: 'center' });
   box.replaceChildren(); $('result').replaceChildren(); focused = null;
   box.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
   for (let r = 0; r < (t.sys || 1); r++) for (let c = 0; c < cols; c++) {
-    const id = 'abcde'[c] + (t.sys ? LOW[r + 1] : ''), l = el('label', '', id), i = el('input');
+    const id = 'abcdef'[c] + (t.sys ? LOW[r + 1] : ''), l = el('label', '', id), i = el('input');
     i.type = 'text'; i.inputMode = 'decimal'; i.autocomplete = 'off'; i.maxLength = 24; i.placeholder = '0'; i.dataset.id = id;
     i.value = minus(values[type][id] || '');
     i.enterKeyHint = 'go';
@@ -1210,10 +1305,10 @@ function preview() {
   box.replaceChildren();
   if (t.deg) {
     const blank = v.every(x => !x.n);
-    box.append(el('div', '', blank ? Array.from({ length: t.deg + 1 }, (_, i) => 'abcde'[i] + POW[t.deg - i]).join(' + ') + ' = 0' : side(v, POW.slice(0, t.deg + 1).reverse()) + ' = 0'));
+    box.append(el('div', '', (blank ? Array.from({ length: t.deg + 1 }, (_, i) => 'abcdef'[i] + POW[t.deg - i]).join(' + ') : side(v, POW.slice(0, t.deg + 1).reverse())) + ` ${t.ineq || '='} 0`));
   } else for (let r = 0; r < t.sys; r++) {
     const row = v.slice(r * (t.sys + 1), (r + 1) * (t.sys + 1)), blank = row.every(x => !x.n);
-    box.append(el('div', '', blank ? Array.from({ length: t.sys }, (_, i) => 'abc'[i] + LOW[r + 1] + VARS[i]).join(' + ') + ' = ' + 'abcd'[t.sys] + LOW[r + 1] : side(row.slice(0, -1), VARS) + ' = ' + f6(row[t.sys])));
+    box.append(el('div', '', blank ? Array.from({ length: t.sys }, (_, i) => 'abcd'[i] + LOW[r + 1] + VARS[i]).join(' + ') + ' = ' + 'abcde'[t.sys] + LOW[r + 1] : side(row.slice(0, -1), VARS) + ' = ' + f6(row[t.sys])));
   }
 }
 $('sign').onpointerdown = e => e.preventDefault();  // تبقى الخانة محددة
@@ -1223,7 +1318,7 @@ $('sign').onclick = () => {
   values[type][i.dataset.id] = latin(i.value); changed();
 };
 $('wipe').onclick = () => { values[type] = {}; drawForm(); };
-$('bSolve').onclick = () => openDialog($('dSolve'));
+$('bSolve').onclick = () => { openDialog($('dSolve')); $('types').children[type].scrollIntoView({ block: 'nearest', inline: 'center' }); };
 
 $('form').onsubmit = e => {
   e.preventDefault();
@@ -1234,17 +1329,18 @@ $('form').onsubmit = e => {
   if (!v) { card('خطأ في الإدخال').append(el('p', 'bad', 'أدخل أعدادًا صحيحة أو عشرية أو كسورًا مثل ' + iso('1/2'))); return; }
   const R = card('الحل'), S = card('الخطوات');
   const say = s => S.append(el('p', '', s)), math = s => S.append(el('div', 'm', s));
-  if (t.deg) polyResult(v, t.deg, R, say, math); else systemResult(v, t.sys, R, say, math);
+  if (t.ineq) ineqResult(cut(v), t.ineq, R, say, math);
+  else if (t.deg) polyResult(v, t.deg, R, say, math); else systemResult(v, t.sys, R, say, math);
   R.scrollIntoView({ block: 'nearest' });
 };
-function rootText(r) {
-  if (!r.im) return fmt6(r.re);
-  const m = fmt6(Math.abs(r.im)), im = (m === '1' ? '' : m) + 'i';
-  return r.re ? `${fmt6(r.re)} ${r.im < 0 ? '−' : '+'} ${im}` : (r.im < 0 ? '−' : '') + im;
+function rootText(r, f = fmt6) {
+  if (!r.im) return f(r.re);
+  const m = f(Math.abs(r.im)), im = (m === '1' ? '' : m) + 'i';
+  return r.re ? `${f(r.re)} ${r.im < 0 ? '−' : '+'} ${im}` : (r.im < 0 ? '−' : '') + im;
 }
 const exactText = x => x && x.d !== 1n && x.d <= 1000n && String(x.n).length < 13 ? `= ${minus(String(x.n))}/${x.d}` : '';
 function polyResult(v, degree, R, say, math) {
-  const f = cut(v), n = f.length - 1, names = ['', 'الأولى', 'الثانية', 'الثالثة', 'الرابعة'];
+  const f = cut(v), n = f.length - 1, names = ['', 'الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة'];
   if (n < 1) {
     R.append(el('p', 'bad', f.length ? 'لا يوجد حل' : 'عدد لا نهائي من الحلول'));
     say(f.length ? 'كل معاملات x أصفار، فتبقى مساواة خاطئة:' : 'كل المعاملات أصفار، فالمساواة صحيحة لأي قيمة x:');
@@ -1256,15 +1352,15 @@ function polyResult(v, degree, R, say, math) {
   let i = 0;
   for (const r of roots) {
     const d = el('div', 'root'); i++;
-    d.append(el('span', '', (n === 1 ? 'x' : 'x' + (r.m > 1 ? Array.from({ length: r.m }, (_, k) => LOW[i + k]).join('') .split('').join(',') : LOW[i])) + ' = ' + rootText(r)));
+    d.append(el('span', '', (n === 1 ? 'x' : 'x' + (r.m > 1 ? Array.from({ length: r.m }, (_, k) => LOW[i + k]).join('') .split('').join(',') : LOW[i])) + ' = ' + rootText(r, n === 5 ? fmt : fmt6)));
     i += r.m - 1;
     const ex = exactText(r.x); if (ex) d.append(el('small', '', ex));
-    if (r.m > 1) { const s = el('small', '', 'جذر مكرر ' + ['', '', 'مرتين', '3 مرات', '4 مرات'][r.m]); s.dir = 'rtl'; d.append(s); }
+    if (r.m > 1) { const s = el('small', '', 'جذر مكرر ' + ['', '', 'مرتين', '3 مرات', '4 مرات', '5 مرات'][r.m]); s.dir = 'rtl'; d.append(s); }
     else if (r.im) { const s = el('small', '', 'جذر مركب'); s.dir = 'rtl'; d.append(s); }
     R.append(d);
   }
   const L = n < degree ? 'المعاملات بعد حذف الصفر:' : 'القيم:';
-  if (n > 1) { say(L); math(f.map((c, k) => 'abcde'[k] + ' = ' + f6(c)).join(',  ')); }
+  if (n > 1) { say(L); math(f.map((c, k) => 'abcdef'[k] + ' = ' + f6(c)).join(',  ')); }
   const [a, b, c, d] = f;
   if (n === 1) { say('القانون:'); math('ax + b = 0   ⇒   x = −b ÷ a'); say('التعويض:'); math(`x = −${par(b)} ÷ ${par(a)} = ${rootText(roots[0])}`); return; }
   if (n === 2) {
@@ -1291,6 +1387,7 @@ function polyResult(v, degree, R, say, math) {
     math(`x = t − ${par(z.h)}`);
     return;
   }
+  if (n === 5) { say(`لا توجد صيغة جبرية للدرجة الخامسة — الحل عددي (طريقة أبيرث) بدقة ${iso('12')} رقمًا`); return; }
   const z = depress4(f);
   say('طريقة فيراري، بالتعويض:'); math('x = y − b/4a   ⇒   y⁴ + py² + qy + r = 0');
   math(`p = ${f6(z.p)},  q = ${f6(z.q)},  r = ${f6(z.r)}`);
@@ -1303,6 +1400,36 @@ function polyResult(v, degree, R, say, math) {
   }
   math(`x = y − ${par(z.h)}`);
 }
+function ineqResult(f, sign, R, say, math) {
+  const strict = sign === '>' || sign === '<', want = sign === '>' || sign === '≥' ? 1 : -1, n = f.length - 1;
+  const roots = n > 0 ? solvePoly(f).filter(r => !r.im) : [];
+  const name = r => r.x && r.x.d !== 1n ? exactText(r.x).slice(2) || fmt6(r.re) : fmt6(r.re);
+  // الإشارة من −∞: إشارة المعامل الأعلى، معكوسة لو الدرجة فردية، ثم تنقلب عند كل جذر تكراره فردي
+  let s = f.length ? sgn(f[0]) * (n % 2 ? -1 : 1) : 0;
+  const parts = [{ s, ok: s ? s === want : !strict }], signs = [s];
+  for (const r of roots) { if (r.m % 2) s = -s; parts.push({ r, ok: !strict }, { s, ok: s === want }); signs.push(s); }
+  const box = el('div', 'ans'), out = [];
+  for (let i = 0; i < parts.length; i++) {
+    if (!parts[i].ok) continue;
+    let j = i; while (j + 1 < parts.length && parts[j + 1].ok) j++;
+    const a = parts[i].r || (i ? parts[i - 1].r : null), b = parts[j].r || (j + 1 < parts.length ? parts[j + 1].r : null);
+    const ca = parts[i].r ? '≤' : '<', cb = parts[j].r ? '≤' : '<';
+    out.push(!a && !b ? null : a === b && i === j ? `x = ${name(a)}` : a && b ? `${name(a)} ${ca} x ${cb} ${name(b)}` : b ? `x ${cb} ${name(b)}` : `x ${ca === '≤' ? '≥' : '>'} ${name(a)}`);
+    i = j;
+  }
+  if (!out.length) box.append(el('span', '', 'لا يوجد حل'));
+  else if (out[0] === null) box.append(el('span', '', 'كل الأعداد الحقيقية'));
+  else out.forEach((t, i) => { if (i) box.append(el('em', '', 'أو')); const p = el('span', 'ltr', t); p.dir = 'ltr'; box.append(p); });
+  R.append(box);
+
+  if (n < 1) { say('لا يوجد x في الطرف الأيسر، فالمتباينة إما صحيحة دائمًا أو خاطئة دائمًا:'); math(`${f.length ? f6(f[0]) : '0'} ${sign} 0`); return; }
+  say('الجذور الحقيقية للطرف الأيسر:');
+  if (!roots.length) say('لا توجد، فالإشارة ثابتة على خط الأعداد كله.');
+  roots.forEach((r, i) => { math(`x${LOW[i + 1]} = ${fmt6(r.re)}`); say(r.m > 1 ? `تكراره ${iso(String(r.m))} (${r.m % 2 ? 'فردي: تنقلب الإشارة عنده' : 'زوجي: لا تنقلب الإشارة عنده'})` : `تكراره ${iso('1')} (فردي: تنقلب الإشارة عنده)`); });
+  say('إشارة كل فترة:');
+  signs.forEach((g, i) => math(`(${i ? name(roots[i - 1]) : '−∞'}, ${i < roots.length ? name(roots[i]) : '+∞'})  →  ${g > 0 ? '+' : '−'}`));
+  say(`القاعدة: نأخذ الفترات ذات الإشارة ${want > 0 ? 'الموجبة' : 'السالبة'}، والجذور ${strict ? 'خارج الحل لأن المتباينة قاطعة.' : 'داخل الحل لأن المساواة مسموحة.'}`);
+}
 function systemResult(v, n, R, say, math) {
   const M = Array.from({ length: n }, (_, r) => v.slice(r * (n + 1), (r + 1) * (n + 1))), A = M.map(r => r.slice(0, n)), D = det(A);
   const Dk = VARS.slice(0, n).map((_, k) => det(M.map(r => r.slice(0, n).map((c, j) => j === k ? r[n] : c))));
@@ -1312,6 +1439,10 @@ function systemResult(v, n, R, say, math) {
     math('D = a₁b₂ − a₂b₁'); math(`D = ${par(a1)}×${par(b2)} − ${par(a2)}×${par(b1)} = ${f6(D)}`);
     math(`Dx = c₁b₂ − c₂b₁ = ${par(c1)}×${par(b2)} − ${par(c2)}×${par(b1)} = ${f6(Dk[0])}`);
     math(`Dy = a₁c₂ − a₂c₁ = ${par(a1)}×${par(c2)} − ${par(a2)}×${par(c1)} = ${f6(Dk[1])}`);
+  } else if (n === 4) {
+    say(`D = محدد مصفوفة المعاملات (${iso('4×4')}) بقاعدة كرامر`); math(`D = ${f6(D)}`);
+    say(`لكل مجهول محدد يحل فيه عمود ${iso('e')} محل عمود معاملاته:`);
+    math(Dk.map((d, k) => `D${VARS[k]} = ${f6(d)}`).join(',  '));
   } else {
     math('D = a₁(b₂c₃ − b₃c₂) − a₂(b₁c₃ − b₃c₁) + a₃(b₁c₂ − b₂c₁)'); math(`D = ${f6(D)}`);
     say('لكل مجهول محدد يحل فيه عمود d محل عمود معاملاته:');
@@ -1715,6 +1846,194 @@ function systemResult(v, n, R, say, math) {
     ['مرافق z₁', () => { const [a, b] = readZ1(); return zResult('z̄₁', [a, qn(b)]); }],
     ['z₁²', n => { const z = readZ1(); return zResult(n, zmul(z, z)); }]
   ]);
+
+  /* ═════ الأنماط ═════ */
+  const kv = rows => { const d = el('dl', 'kv'); for (const [k, v, cls] of rows) { const t = el('dt'); t.append(k); d.append(t, el('dd', cls || '', v)); } return d; };
+  const ltr = s => el('span', 'ltr', s);
+
+  /* ───── BASE-N ───── حساب صحيح بـ BigInt */
+  const BASES = [['BIN', 2, 'الثنائي'], ['OCT', 8, 'الثماني'], ['DEC', 10, 'العشري'], ['HEX', 16, 'الست عشري']];
+  let base = 2;                             // العشري
+  const show10 = (v, b) => minus(v.toString(b).toUpperCase());
+  function parseBase(src, radix, name) {    // محلل تنازلي: + − × ÷ ( ) والسالب
+    const s = digits(src).toUpperCase().replace(/\s+/g, ' ').trim(), rems = [];
+    let p = 0;
+    const skip = () => { while (s[p] === ' ') p++; };
+    const at = set => { skip(); return p < s.length && set.includes(s[p]); };
+    const toBig = t => BigInt({ 2: '0b', 8: '0o', 10: '', 16: '0x' }[radix] + t);
+    function sum() { let a = product(); while (at('+-−–')) { const plus = s[p++] === '+', b = product(); a = plus ? a + b : a - b; } return a; }
+    function product() {
+      let a = unary();
+      while (at('*×/÷')) {
+        const times = '*×'.includes(s[p++]), b = unary();
+        if (times) { a *= b; continue; }
+        if (!b) fail(E.div0);
+        rems.push([a, b, a % b]); a /= b;   // القسمة الصحيحة تقرّب نحو الصفر
+      }
+      return a;
+    }
+    function unary() { if (at('-−–')) { p++; return -unary(); } return primary(); }
+    function primary() {
+      skip();
+      if (s[p] === '(') { p++; const v = sum(); skip(); if (p >= s.length) fail(E.open); if (s[p] !== ')') bad(); p++; return v; }
+      let t = '';
+      while (p < s.length && /[0-9A-F]/.test(s[p])) { if (parseInt(s[p], 16) >= radix) fail(E.digit(s[p], name)); t += s[p++]; }
+      if (!t) bad();
+      return toBig(t);
+    }
+    function bad() {
+      if (p < s.length && !/[-+−–*×/÷()0-9A-F ]/.test(s[p])) fail(E.chr(String.fromCodePoint(s.codePointAt(p))));
+      fail(E.part);
+    }
+    if (!s) fail(E.num);
+    const v = sum(); skip();
+    if (s[p] === ')') fail(E.close);
+    if (p < s.length) bad();
+    return { v, rems };
+  }
+  function setBase(i) {
+    base = i; [...$('bTabs').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+    $('bLabel').textContent = `أرقام النظام ${BASES[i][2]} و ${iso('+ − × ÷ ( )')}`; $('bBox').hidden = true;
+  }
+  BASES.forEach(([n], i) => $('bTabs').append(button(n, '', () => setBase(i))));
+  setBase(base);
+  function runBase() {
+    $('bBox').hidden = false;
+    guard($('bOut'), () => {
+      const [name, radix, ar] = BASES[base], { v, rems } = parseBase($('bIn').value, radix, ar);
+      const order = [BASES[base], ...BASES.filter(b => b[0] !== name)];
+      $('bOut').append(kv(order.map(([n, r], i) => [ltr(n), show10(v, r), i ? '' : 'big'])));
+      for (const [a, b, r] of rems) $('bOut').append(small(`باقي ${iso(show10(a, radix) + ' ÷ ' + show10(b, radix))} هو ${iso(show10(r, radix))}`));
+    });
+  }
+  $('bGo').onclick = runBase;
+  onType($('bIn'), () => { $('bBox').hidden = true; });
+
+  /* ───── TABLE ───── */
+  function runTable() {
+    const out = $('tbOut'); $('tbBox').hidden = false;
+    guard(out, () => {
+      const { f } = compile($('tbF').value), [a, b, h] = ['tbA', 'tbB', 'tbH'].map(id => { if (!$(id).value.trim()) fail(E.limits); return constant($(id)); });
+      if (h === 0) fail(E.step0);
+      if ((b - a) * h < 0) fail(E.stepDir);
+      const n = Math.floor((b - a) / h + 1e-9) + 1;
+      if (n > 200) fail(E.rowsMax);
+      if (n < 2) fail(E.rowsMin);
+      const t = el('table'), head = el('tr'), body = el('tbody'), top = el('thead');
+      head.append(el('th', '', 'x'), el('th', '', 'f(x)')); top.append(head); t.append(top, body);
+      for (let i = 0; i < n; i++) {
+        const raw = a + i * h, r = Number(raw.toPrecision(14)), x = Math.abs(r - raw) <= 1e-15 * Math.max(Math.abs(a), Math.abs(raw)) ? r : raw;   // 0.30000000000000004 ← 0.3
+        const y = f(x), row = el('tr');
+        row.append(el('td', '', fmt(x)), Number.isNaN(y) ? el('td', 'na', 'غير معرّفة') : el('td', '', fmt(y))); body.append(row);
+      }
+      const w = el('div', 'ttable'); w.append(t); out.append(w);
+    });
+  }
+  $('tbGo').onclick = runTable;
+  for (const id of ['tbF', 'tbA', 'tbB', 'tbH']) onType($(id), () => { $('tbBox').hidden = true; });
+
+  /* ───── STAT ───── المجاميع بأعداد كسرية دقيقة */
+  function runStat() {
+    guard($('sOut'), () => {
+      const parts = digits($('sIn').value).replace(/[−–]/g, '-').split(/[\s,،;؛]+/).filter(Boolean);
+      if (!parts.length) fail(E.list);
+      const v = parts.map(parseQ);
+      if (v.includes(null)) fail(E.nums);
+      const n = v.length, N = qi(n), S = v.reduce(qa, ZERO), S2 = v.reduce((s, x) => qa(s, qm(x, x)), ZERO), dev = qs(S2, qd(qm(S, S), N));
+      const o = v.slice().sort((a, b) => sgn(qs(a, b))), med = n % 2 ? o[(n - 1) / 2] : qd(qa(o[n / 2 - 1], o[n / 2]), qi(2)), F = q => fmt(num(q));
+      $('sOut').append(kv([
+        [ltr('n'), String(n)], [ltr('Σx'), F(S)], [ltr('Σx²'), F(S2)], [ltrPair('المتوسط', 'x̄'), F(qd(S, N))],
+        [ltrPair('الانحراف المعياري للعينة', 's'), n > 1 ? fmt(Math.sqrt(num(qd(dev, qi(n - 1))))) : '—'], [ltrPair('الانحراف المعياري للكل', 'σ'), fmt(Math.sqrt(num(qd(dev, N))))],
+        ['الوسيط', F(med)], ['أصغر', F(o[0])], ['أكبر', F(o[n - 1])], ['المدى', F(qs(o[n - 1], o[0]))]
+      ]));
+    });
+  }
+  const ltrPair = (ar, sym) => { const s = el('span', '', ar + ' '); s.append(ltr(sym)); return s; };
+  $('sGo').onclick = runStat;
+  $('sIn').addEventListener('input', () => { fixDigits($('sIn')); $('sOut').replaceChildren(); });
+
+  /* ───── DISTR ───── */
+  function erfc(x) {                        // متسلسلة قرب الصفر وكسر مستمر بعيدًا عنه: دقة 12 رقمًا
+    if (x < 0) return 2 - erfc(-x);
+    if (x < 2.5) { let t = x, s = x; for (let k = 1; k < 200 && t > 1e-18 * s; k++) { t *= 2 * x * x / (2 * k + 1); s += t; } return 1 - 2 / Math.sqrt(Math.PI) * Math.exp(-x * x) * s; }
+    let f = 0; for (let k = 80; k > 0; k--) f = k / 2 / (x + f);
+    return Math.exp(-x * x) / Math.sqrt(Math.PI) / (x + f);
+  }
+  const phi = z => erfc(-z / Math.SQRT2) / 2;
+  const between = (a, b) => a > 0 ? phi(-a) - phi(-b) : phi(b) - phi(a);   // يحفظ الدقة في الذيل الأيمن
+  function phiInverse(p) {                  // تنصيف 60 خطوة
+    if (p === 0.5) return 0;
+    if (p > 0.5) return -phiInverse(1 - p);
+    let lo = -39, hi = 0;
+    for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (phi(m) < p) lo = m; else hi = m; }
+    return (lo + hi) / 2;
+  }
+  function binomial(n, p, k) {              // P(X=k) و P(X≤k)
+    if (p === 0) return [k === 0 ? 1 : 0, 1];
+    if (p === 1) return [k === n ? 1 : 0, k === n ? 1 : 0];
+    const pmf = k => { const j = Math.min(k, n - k), a = k <= n - k ? p : 1 - p, b = 1 - a; let r = 1, left = n - j; for (let i = 1; i <= j; i++) { r *= (n - j + i) / i * a; while (r > 1 && left) { r *= b; left--; } } return left > 0 ? r * Math.pow(b, left) : r; };
+    const start = Math.min(k, Math.floor((n + 1) * p)), c = pmf(start);
+    let s = c, t = c;
+    for (let i = start; i > 0 && t > 0; i--) { t *= i * (1 - p) / ((n - i + 1) * p); s += t; }
+    t = c; for (let i = start; i < k && t > 0; i++) { t *= (n - i) * p / ((i + 1) * (1 - p)); s += t; }
+    return [pmf(k), Math.min(1, s)];
+  }
+  function fields(rowId, outId, names) {
+    return names.map(([label, hint]) => {
+      const l = el('label', 'tl'), i = numberInput(label, () => $(outId).replaceChildren());
+      i.placeholder = hint; l.append(ltr(label), i); $(rowId).append(l); return i;
+    });
+  }
+  const val = (i, empty) => { if (!i.value.trim()) return empty === undefined ? fail(E.num) : empty; const q = readQ(i); return q ? num(q) : fail(E.nums); };
+  const [nMu, nSd] = fields('nIn1', 'nOut', [['μ', '0'], ['σ', '1']]), [nX, nB] = fields('nIn2', 'nOut', [['x = a', ''], ['b', '']]);
+  const [iP] = fields('iIn', 'iOut', [['P(Z ≤ z)', '0.975']]), [kN, kP, kK] = fields('kIn', 'kOut', [['n', '10'], ['p', '0.5'], ['k', '5']]);
+  const spread = () => { const s = val(nSd, 1); return s > 0 ? s : fail(E.sigma); };
+  $('nGo').onclick = () => guard($('nOut'), () => {
+    const m = val(nMu, 0), s = spread(), x = val(nX), a = (x - m) / s, rows = [[ltr('z'), fmt(a)], [ltr(`P(X ≤ ${fmt(x)})`), fmt(phi(a))]];
+    if (nB.value.trim()) { const b = val(nB); if (b < x) fail(E.order); rows.push([ltr(`P(${fmt(x)} ≤ X ≤ ${fmt(b)})`), fmt(between(a, (b - m) / s))]); }
+    $('nOut').append(kv(rows));
+  });
+  $('iGo').onclick = () => guard($('iOut'), () => {
+    const p = val(iP); if (!(p > 0 && p < 1)) fail(E.area);
+    const z = phiInverse(p), m = val(nMu, 0), s = spread(), rows = [[ltr('z'), fmt(z)]];
+    if (m !== 0 || s !== 1) rows.push([ltr('x = μ + zσ'), fmt(m + z * s)]);
+    $('iOut').append(kv(rows));
+  });
+  $('kGo').onclick = () => guard($('kOut'), () => {
+    const n = val(kN), p = val(kP), k = val(kK);
+    if (!Number.isInteger(n) || n < 1 || n > 100000) fail(E.trials);
+    if (p < 0 || p > 1) fail(E.prob);
+    if (!Number.isInteger(k) || k < 0 || k > n) fail(E.wins);
+    const [a, b] = binomial(n, p, k);
+    $('kOut').append(kv([[ltr(`P(X = ${k})`), fmt(a)], [ltr(`P(X ≤ ${k})`), fmt(b)]]));
+  });
+
+  /* ───── قائمة الأنماط ───── */
+  const solver = i => () => { $('bSolve').click(); $('types').children[i].click(); };
+  const own = id => () => { $('tbUnit').textContent = deg ? 'DEG' : 'RAD'; if (id === 'dTable') $('tbBox').hidden = true; openDialog($(id)); };
+  const SIGNS = ['≥', '>', '≤', '<'], ineqs = (name, ar, from) => SIGNS.map((s, i) => [s, `${name} ${s} 0`, `متباينة من الدرجة ${ar}`, solver(from + i)]);
+  const MODES = [
+    ['الحساب', [['√', 'MATH', 'الحسابات العامة', null], ['⊞', 'CMPLX', 'حسابات الأعداد المركبة', tool(4)], ['‖', 'STAT/DISTR', 'إحصاء وتوزيعات', own('dStat')],
+      ['01', 'BASE-N', 'أنظمة عدّ: ثنائي/ثماني/عشري/ست عشري', own('dBase')], ['⊟', 'TABLE', 'جدول قيم لدالة', own('dTable')]]],
+    ['المصفوفات والمتجهات', [['⊡', 'MATRIX', 'حسابات المصفوفات', tool(3)], ['↗', 'VECTOR', 'حسابات المتجهات', tool(3, () => $('vIn').scrollIntoView({ block: 'center' }))]]],
+    ['كثيرات الحدود', [['∼', 'ax²+bx+c = 0', 'معادلة من الدرجة الثانية', solver(1)], ['∼', 'ax³+bx²+cx+… = 0', 'معادلة من الدرجة الثالثة', solver(2)],
+      ['∼', 'ax⁴+bx³+cx²+… = 0', 'معادلة من الدرجة الرابعة', solver(3)], ['∼', 'ax⁵+bx⁴+cx³+… = 0', 'معادلة من الدرجة الخامسة', solver(6)]]],
+    ['الأنظمة', [['{', 'a₁x+b₁y = c₁', 'نظام معادلتين', solver(4)], ['{', 'a₁x+b₁y+c₁z = d₁', 'نظام 3 معادلات', solver(5)], ['{', 'a₁x+b₁y+c₁z+d₁t = e₁', 'نظام 4 معادلات', solver(7)]]],
+    ['المتباينات', [...ineqs('ax²+bx+c', 'الثانية', 8), ...ineqs('ax³+bx²+cx+…', 'الثالثة', 12), ...ineqs('ax⁴+bx³+cx²+…', 'الرابعة', 16)]],
+    ['التحويلات', [['⇄', 'Unit Converter', 'تحويل وحدات', tool(1)]]]
+  ];
+  function pick(go) {                       // ننتظر إغلاق القائمة تمامًا (الإغلاق يمر بسجل المتصفح) ثم نفتح الوجهة
+    if (go) $('dMode').addEventListener('close', go, { once: true });
+    closeDialog($('dMode'));
+  }
+  for (const [title, rows] of MODES) {
+    const g = el('section', 'mgroup'); g.setAttribute('aria-label', title);
+    for (const [icon, name, about, go] of rows) {
+      const b = button('', 'mode', () => pick(go)), t = el('span'), i = el('i', '', icon), n = el('b', 'ltr', name);
+      i.setAttribute('aria-hidden', 'true'); n.dir = 'ltr'; t.append(n, el('small', '', about)); b.append(i, t); g.append(b);
+    }
+    $('modes').append(g);
+  }
 })();
 
 /* ───── التشغيل ───── */

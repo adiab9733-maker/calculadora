@@ -1,6 +1,6 @@
 'use strict';
 // غيّر رقم النسخة عند كل تعديل على الملفات ليصل التحديث إلى الأجهزة
-const VERSION = 'v5';
+const VERSION = 'v6';
 // النطاق جزء من الاسم لأن GitHub Pages يشارك الكاش بين كل مستودعات الحساب
 const PREFIX = 'calc-ar:' + self.registration.scope + ':';
 const CACHE_NAME = PREFIX + VERSION;
