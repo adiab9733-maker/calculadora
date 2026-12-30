@@ -140,6 +140,16 @@ dialog.full{height:100vh;height:100dvh;max-height:none;border-radius:0;border-wi
 .body{padding:12px 16px calc(16px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0}
 .empty{color:var(--muted);text-align:center;padding:32px 0}
 
+/* السجل: درج ثابت من اليمين فوق الحاسبة، فلا يتحرك ما تحته */
+#dHist{display:flex;flex-direction:column;position:fixed;top:0;right:0;left:auto;z-index:4;margin:0;height:100%;max-height:none;width:min(340px,86vw);max-width:none;border-width:0 0 0 1px;border-radius:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);animation:none;transform:translateX(100%);visibility:hidden;transition:transform 250ms ease,visibility 0s 250ms}
+#dHist[open]{transform:translateX(0);visibility:visible;transition:transform 250ms ease}
+#hist{padding-bottom:16px}
+#dHist .btn{padding:0 12px;white-space:nowrap}
+#scrim{position:fixed;inset:0;z-index:3;background:rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:opacity 250ms ease,visibility 0s 250ms}
+#dHist[open]~#scrim{opacity:1;visibility:visible;transition:opacity 250ms ease}
+@media (prefers-reduced-motion:reduce){#dHist,#dHist[open],#scrim,#dHist[open]~#scrim{transition:none}}
+#stHist svg{display:block;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#stHist::after{inset:-4px -10px -22px}
 .item{display:block;width:100%;min-height:60px;text-align:right;background:var(--key);color:var(--key-t);border-radius:14px;padding:8px 14px;margin-bottom:8px}
 .item .e{font-size:15px;color:var(--muted);line-height:1.6}
 .item .r{font-size:22px;font-weight:700;line-height:1.4}
@@ -236,6 +246,7 @@ select.tin{direction:rtl;font-size:16px;text-align-last:center}
   </header>
   <section class="screen" aria-label="الشاشة">
     <div class="status">
+      <button type="button" id="stHist" aria-label="سجل الحسابات" aria-controls="dHist" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v5h5M3.5 9a9 9 0 1 1-.5 4M12 7v5l3.5 2"/></svg></button>
       <span id="stS" class="off">S</span><span id="stA" class="off">A</span><span id="stM" class="off">M</span>
       <button type="button" id="stAng" aria-label="تبديل وحدة الزاوية">DEG</button>
       <button type="button" id="stMath" aria-label="تبديل عرض الكسر والعشري">LINE</button>
@@ -254,6 +265,7 @@ select.tin{direction:rtl;font-size:16px;text-align-last:center}
   <div class="bar"><h2 id="h1">السجل</h2><button class="btn red" id="clearHist">مسح السجل</button><button class="btn" data-close>إغلاق</button></div>
   <div class="body" id="hist"></div>
 </dialog>
+<div id="scrim"></div>
 <dialog id="dTheme" aria-labelledby="h2">
   <div class="bar"><h2 id="h2">الثيمات</h2><button class="btn" data-close>إغلاق</button></div>
   <div class="body"><div class="themes" id="themes"></div></div>
@@ -1131,6 +1143,7 @@ $('stAng').onclick = click('ang');
 $('stMath').onclick = click('frac');
 const KB = { '*': '×', x: '×', '/': '÷', '-': '−', '+': '+', '^': '^', '(': 'open', ')': 'close', '!': 'fact', '%': 'pct', Enter: 'eq', '=': 'eq', Backspace: 'back', Escape: 'clear', Delete: 'clear', ',': '.', p: 'pi', e: 'e', s: 'sin', c: 'cos', t: 'tan', l: 'ln', g: 'log', r: 'root', a: 'ans' };
 addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('dHist').open) { e.preventDefault(); closeDialog($('dHist')); return; }
   if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
   if (e.key === 'Enter' && e.target.closest('button')) return;
   const act = /^[\d.]$/.test(e.key) ? e.key : KB[e.key];
@@ -1145,7 +1158,7 @@ $('ang').onclick = () => { deg = !deg; save('deg', deg); render(); };
 $('frac').onclick = () => { fracMode = !fracMode; save('frac', fracMode); render(); };
 function openDialog(d) {
   if (!(history.state && history.state.guard)) history.pushState({ guard: 1 }, '');  // زر الرجوع يغلق النافذة بدل التطبيق
-  d.showModal();
+  if (d.id === 'dHist') d.show(); else d.showModal();       // السجل درج له خلفيته الخاصة
 }
 function closeDialog(d) {
   if (history.state && history.state.guard) history.back();   // popstate هو اللي هيقفل النافذة
@@ -1156,7 +1169,32 @@ for (const d of document.querySelectorAll('dialog'))
   d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) closeDialog(d); });
 
 $('bTheme').onclick = () => openDialog($('dTheme'));
-$('bHist').onclick = () => { drawHistory(); openDialog($('dHist')); $('hist').scrollTop = 0; };
+$('bHist').onclick = () => {
+  if ($('dHist').open) { closeDialog($('dHist')); return; }
+  drawer(true); drawHistory(); openDialog($('dHist')); $('hist').scrollTop = 0;
+};
+/* درج السجل: فتح وقفل فقط، ومحتواه في drawHistory */
+let drawerFrom = null;
+function drawer(open) {                    // الحاسبة خلف الدرج لا تستقبل لمسًا ولا تركيزًا
+  if (open) drawerFrom = document.activeElement;
+  document.querySelector('.app').inert = open;
+  $('stHist').setAttribute('aria-expanded', open);
+  if (!open && drawerFrom && drawerFrom !== document.body) drawerFrom.focus({ preventScroll: true });
+}
+$('stHist').onclick = click('bHist');
+$('scrim').onclick = () => { if ($('dHist').open) closeDialog($('dHist')); };
+$('dHist').addEventListener('close', () => drawer(false));
+let swipe = null;                          // سحب أفقي لليمين يقفل، إلا لو السطر الطويل نفسه لسه بيتحرك
+$('dHist').addEventListener('touchstart', e => {
+  const line = e.target.closest('.line'), t = e.touches[0];
+  swipe = e.touches.length > 1 || (line && line.scrollLeft > 0) ? null : { x: t.clientX, y: t.clientY };
+}, { passive: true });
+$('dHist').addEventListener('touchend', e => {
+  if (!swipe) return;
+  const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = Math.abs(t.clientY - swipe.y);
+  swipe = null;
+  if (dx > 50 && dx > 2 * dy && $('dHist').open) closeDialog($('dHist'));
+}, { passive: true });
 $('clearHist').onclick = () => { log = []; save('hist', log); drawHistory(); };
 function drawHistory() {
   const box = $('hist'); box.replaceChildren();
